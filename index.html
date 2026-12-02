@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitTakip</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101713;color:white;font-family:Arial;padding:20px}
+header{text-align:center;padding:20px}
+h1{color:#45df82;font-size:32px}
+.card{background:#1b2921;padding:18px;border-radius:16px;margin:15px 0}
+h2{color:#45df82;font-size:20px}
+input,textarea{width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:16px}
+button{background:#35cf75;color:#102016;border:0;padding:13px;border-radius:10px;font-weight:bold;font-size:16px;margin:4px 0}
+.task{display:block;padding:12px 0}
+.task input{width:auto;margin-right:10px}
+#water{font-size:22px;color:#45df82}
+small{color:#aab8ae}
+</style>
+</head>
+<body>
+<header>
+<h1>💪 FitTakip</h1>
+<p>Sağlıklı yaşam yolculuğun başlasın!</p>
+<small id="date"></small>
+</header>
+
+<div class="card">
+<h2>🏋️ Günlük Spor</h2>
+<label class="task"><input type="checkbox" class="save"> Isınma hareketleri</label>
+<label class="task"><input type="checkbox" class="save"> Yürüyüş</label>
+<label class="task"><input type="checkbox" class="save"> Kol ve omuz egzersizleri</label>
+<label class="task"><input type="checkbox" class="save"> Bacak egzersizleri</label>
+<label class="task"><input type="checkbox" class="save"> Esneme hareketleri</label>
+</div>
+
+<div class="card">
+<h2>🍎 Günlük Beslenme</h2>
+<p>Kahvaltı</p>
+<input id="breakfast" placeholder="Bugün ne yedin?">
+<p>Öğle yemeği</p>
+<input id="lunch" placeholder="Bugün ne yedin?">
+<p>Akşam yemeği</p>
+<input id="dinner" placeholder="Bugün ne yedin?">
+<p>Ara öğünler</p>
+<input id="snack" placeholder="Atıştırdıkların">
+</div>
+
+<div class="card">
+<h2>💧 Su Takibi</h2>
+<p>İçtiğin bardak sayısı:</p>
+<div id="water">0 bardak</div>
+<button onclick="addWater()">+ Su içtim</button>
+<button onclick="removeWater()">- Geri al</button>
+</div>
+
+<div class="card">
+<h2>📝 Günlük Notlar</h2>
+<textarea id="notes" rows="4" placeholder="Bugün kendini nasıl hissediyorsun?"></textarea>
+</div>
+
+<div class="card">
+<button onclick="saveAll()">💾 Günlüğümü Kaydet</button>
+<p id="status"></p>
+</div>
+
+<script>
+document.getElementById("date").textContent=new Date().toLocaleDateString("tr-TR");
+let water=Number(localStorage.getItem("water")||0);
+
+function showWater(){
+document.getElementById("water").textContent=water+" bardak";
+}
+function addWater(){
+water++;
+showWater();
+localStorage.setItem("water",water);
+}
+function removeWater(){
+water=Math.max(0,water-1);
+showWater();
+localStorage.setItem("water",water);
+}
+function saveAll(){
+const data={
+breakfast:document.getElementById("breakfast").value,
+lunch:document.getElementById("lunch").value,
+dinner:document.getElementById("dinner").value,
+snack:document.getElementById("snack").value,
+notes:document.getElementById("notes").value,
+tasks:[...document.querySelectorAll(".save")].map(x=>x.checked)
+};
+localStorage.setItem("fittakip",JSON.stringify(data));
+document.getElementById("status").textContent="✅ Kaydedildi!";
+}
+function loadAll(){
+const data=JSON.parse(localStorage.getItem("fittakip")||"null");
+if(!data)return;
+document.getElementById("breakfast").value=data.breakfast||"";
+document.getElementById("lunch").value=data.lunch||"";
+document.getElementById("dinner").value=data.dinner||"";
+document.getElementById("snack").value=data.snack||"";
+document.getElementById("notes").value=data.notes||"";
+document.querySelectorAll(".save").forEach((x,i)=>{
+x.checked=!!(data.tasks&&data.tasks[i]);
+});
+}
+showWater();
+loadAll();
+</script>
+</body>
+</html>
