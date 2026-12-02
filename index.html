@@ -280,6 +280,139 @@ $("selectedDate").addEventListener("change",()=>{
 
 loadDay(currentDate);
 </script>
+<!-- FITTAKIP 3.0 - HEDEFLER -->
+<style>
+.ft3 {
+  background:#173b30;
+  color:white;
+  padding:18px;
+  margin:20px 0;
+  border-radius:16px;
+  font-family:Arial,sans-serif;
+}
+.ft3 h2 { margin-top:0; }
+.ft3 label { display:block; margin-top:12px; }
+.ft3 input {
+  box-sizing:border-box;
+  width:100%;
+  padding:11px;
+  margin-top:5px;
+  border:0;
+  border-radius:8px;
+}
+.ft3 button {
+  margin-top:14px;
+  padding:11px 16px;
+  border:0;
+  border-radius:8px;
+  background:#b8edc9;
+  color:#173b30;
+  font-weight:bold;
+}
+.ft3 progress {
+  width:100%;
+  height:18px;
+  margin-top:8px;
+  accent-color:#8ce0a9;
+}
+.ft3 .ft3-item { margin:18px 0; }
+</style>
+
+<section class="ft3">
+  <h2>🌿 FitTakip 3.0</h2>
+  <h3>👤 Profilim</h3>
+  <label>Adım
+    <input id="ft3-name" placeholder="Adını yaz">
+  </label>
+
+  <h3>🎯 Günlük hedeflerim</h3>
+  <label>Günlük spor hedefi (dakika)
+    <input id="ft3-sport-target" type="number" min="1" value="30">
+  </label>
+  <label>Bugünkü spor sürem (dakika)
+    <input id="ft3-sport-done" type="number" min="0" value="0">
+  </label>
+
+  <div class="ft3-item">
+    <strong>Spor ilerlemesi</strong>
+    <progress id="ft3-sport-progress" max="100" value="0"></progress>
+    <div id="ft3-sport-text">0%</div>
+  </div>
+
+  <label>Günlük su hedefi (ml)
+    <input id="ft3-water-target" type="number" min="1" value="2000">
+  </label>
+  <label>Bugün içtiğim su (ml)
+    <input id="ft3-water-done" type="number" min="0" value="0">
+  </label>
+
+  <div class="ft3-item">
+    <strong>Su ilerlemesi</strong>
+    <progress id="ft3-water-progress" max="100" value="0"></progress>
+    <div id="ft3-water-text">0%</div>
+  </div>
+
+  <button type="button" id="ft3-save">Kaydet</button>
+  <p id="ft3-message">Bilgilerini kaydedebilirsin.</p>
+</section>
+
+<script>
+(function () {
+  const ids = [
+    "ft3-name",
+    "ft3-sport-target",
+    "ft3-sport-done",
+    "ft3-water-target",
+    "ft3-water-done"
+  ];
+
+  const key = "fittakip_3_profile_targets";
+
+  function updateProgress(doneId, targetId, barId, textId) {
+    const done = Math.max(0, Number(document.getElementById(doneId).value) || 0);
+    const target = Math.max(1, Number(document.getElementById(targetId).value) || 1);
+    const percent = Math.min(100, Math.round(done / target * 100));
+    document.getElementById(barId).value = percent;
+    document.getElementById(textId).textContent = percent + "% tamamlandı";
+  }
+
+  function update() {
+    updateProgress("ft3-sport-done", "ft3-sport-target",
+      "ft3-sport-progress", "ft3-sport-text");
+    updateProgress("ft3-water-done", "ft3-water-target",
+      "ft3-water-progress", "ft3-water-text");
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    ids.forEach(id => {
+      if (saved[id] !== undefined) {
+        document.getElementById(id).value = saved[id];
+      }
+    });
+  } catch (e) {}
+
+  document.getElementById("ft3-save").addEventListener("click", function () {
+    const data = {};
+    ids.forEach(id => {
+      data[id] = document.getElementById(id).value;
+    });
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+      document.getElementById("ft3-message").textContent = "Kaydedildi! ✅";
+    } catch (e) {
+      document.getElementById("ft3-message").textContent = "Kayıt yapılamadı.";
+    }
+    update();
+  });
+
+  ids.forEach(id => {
+    document.getElementById(id).addEventListener("input", update);
+  });
+  update();
+})();
+</script>
+ 
 </body>
 </html>
 
