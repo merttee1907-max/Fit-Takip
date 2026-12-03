@@ -413,6 +413,215 @@ loadDay(currentDate);
 })();
 </script>
  
+<!-- FITTAKIP 3.0 - GRAFIK VE GECMIS -->
+<style>
+.ft-history {
+  background:#173b30;
+  color:white;
+  padding:18px;
+  margin:20px 0;
+  border-radius:16px;
+  font-family:Arial,sans-serif;
+}
+.ft-history input {
+  box-sizing:border-box;
+  width:100%;
+  padding:11px;
+  margin:7px 0 14px;
+  border:0;
+  border-radius:8px;
+}
+.ft-history button {
+  background:#b8edc9;
+  color:#173b30;
+  border:0;
+  padding:11px 16px;
+  border-radius:8px;
+  font-weight:bold;
+}
+.ft-chart {
+  display:flex;
+  align-items:flex-end;
+  gap:7px;
+  height:145px;
+  margin:15px 0;
+  border-bottom:1px solid #aaa;
+}
+.ft-bar-wrap {
+  flex:1;
+  min-width:0;
+  text-align:center;
+  font-size:10px;
+}
+.ft-bar {
+  background:#8ce0a9;
+  border-radius:5px 5px 0 0;
+  min-height:2px;
+  width:100%;
+}
+.ft-history-item {
+  padding:10px;
+  margin:8px 0;
+  background:#285346;
+  border-radius:8px;
+}
+.ft-muted { color:#c6ddd2; font-size:12px; }
+</style>
+
+<section class="ft-history">
+  <h2>📅 Günlük Kayıtlarım</h2>
+
+  <label>Tarih</label>
+  <input type="date" id="ft-h-date">
+
+  <label>Spor sürem (dakika)</label>
+  <input type="number" id="ft-h-sport" min="0" placeholder="Örn. 30">
+
+  <label>İçtiğim su (ml)</label>
+  <input type="number" id="ft-h-water" min="0" placeholder="Örn. 1500">
+
+  <button type="button" id="ft-h-save">Günü Kaydet</button>
+  <p id="ft-h-message" class="ft-muted"></p>
+
+  <hr>
+  <h3>📊 Haftalık Spor Grafiği</h3>
+  <div id="ft-h-week" class="ft-chart"></div>
+
+  <h3>📈 Son 30 Günlük Spor Grafiği</h3>
+  <div id="ft-h-month" class="ft-chart"></div>
+
+  <hr>
+  <h3>🗂️ Geçmiş Kayıtlarım</h3>
+  <div id="ft-h-history"></div>
+</section>
+
+<script>
+(function () {
+  const KEY = "fittakip_3_daily_history";
+  const dateInput = document.getElementById("ft-h-date");
+  const sportInput = document.getElementById("ft-h-sport");
+  const waterInput = document.getElementById("ft-h-water");
+  const message = document.getElementById("ft-h-message");
+
+  function localDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function getRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function showDate() {
+    const records = getRecords();
+    const item = records[dateInput.value];
+    sportInput.value = item ? item.sport : "";
+    waterInput.value = item ? item.water : "";
+    message.textContent = item ? "Bu tarihe ait kayıt yüklendi." : "";
+  }
+
+  function drawChart(elementId, days) {
+    const records = getRecords();
+    const container = document.getElementById(elementId);
+    container.textContent = "";
+    const dates = [];
+
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      dates.push(localDate(d));
+    }
+
+    const max = Math.max(
+      30,
+      ...dates.map(date => Number(records[date]?.sport || 0))
+    );
+
+    dates.forEach(date => {
+      const value = Number(records[date]?.sport || 0);
+      const wrap = document.createElement("div");
+      wrap.className = "ft-bar-wrap";
+
+      const bar = document.createElement("div");
+      bar.className = "ft-bar";
+      bar.style.height = Math.max(2, value / max * 105) + "px";
+      bar.title = value + " dakika";
+
+      const label = document.createElement("div");
+      label.textContent = date.slice(8, 10) + "/" + date.slice(5, 7);
+
+      wrap.appendChild(bar);
+      wrap.appendChild(label);
+      container.appendChild(wrap);
+    });
+  }
+
+  function drawHistory() {
+    const records = getRecords();
+    const container = document.getElementById("ft-h-history");
+    container.textContent = "";
+
+    const dates = Object.keys(records).sort().reverse();
+
+    if (!dates.length) {
+      container.textContent = "Henüz kayıt bulunmuyor.";
+      return;
+    }
+
+    dates.forEach(date => {
+      const item = document.createElement("div");
+      item.className = "ft-history-item";
+      item.textContent =
+        date + " | Spor: " + records[date].sport +
+        " dakika | Su: " + records[date].water + " ml";
+      container.appendChild(item);
+    });
+  }
+
+  function refresh() {
+    drawChart("ft-h-week", 7);
+    drawChart("ft-h-month", 30);
+    drawHistory();
+  }
+
+  dateInput.value = localDate(new Date());
+  dateInput.addEventListener("change", showDate);
+
+  document.getElementById("ft-h-save").addEventListener("click", function () {
+    const sport = Number(sportInput.value);
+    const water = Number(waterInput.value);
+
+    if (!dateInput.value || sportInput.value === "" ||
+        waterInput.value === "" || sport < 0 || water < 0 ||
+        !Number.isFinite(sport) || !Number.isFinite(water)) {
+      message.textContent = "Lütfen tarih ve geçerli değerleri gir.";
+      return;
+    }
+
+    const records = getRecords();
+    records[dateInput.value] = { sport: sport, water: water };
+
+    try {
+      localStorage.setItem(KEY, JSON.stringify(records));
+      message.textContent = "Günlük kayıt kaydedildi! ✅";
+      refresh();
+    } catch (e) {
+      message.textContent = "Kayıt yapılamadı. Tarayıcı depolamasını kontrol et.";
+    }
+  });
+
+  refresh();
+  showDate();
+})();
+</script>
+
 </body>
 </html>
 
