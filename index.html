@@ -1,1013 +1,375 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FitTakip 2.0</title>
+<meta name="theme-color" content="#102019">
+<title>FitTakip</title>
 <style>
+:root{--bg:#0e1712;--panel:#192820;--panel2:#22372b;--green:#55df8b;--muted:#b5c7bb;--line:#30483a}
 *{box-sizing:border-box}
-body{
- margin:0;padding:18px;background:#101713;
- color:white;font-family:Arial,sans-serif
-}
-header{text-align:center;padding:18px}
-h1{color:#45df82;font-size:32px}
-.card{
- background:#1b2921;padding:18px;
- border-radius:16px;margin:15px 0
-}
-h2{color:#45df82;font-size:20px}
-input,textarea,button{
- font-size:16px;border-radius:10px;padding:13px
-}
-input,textarea{
- width:100%;border:0;margin:7px 0
-}
-button{
- background:#35cf75;color:#102016;
- border:0;font-weight:bold;margin:5px 0
-}
-.task{display:block;padding:12px 0}
-.task input{width:auto}
-.progress{
- background:#34443a;border-radius:20px;
- height:15px;overflow:hidden
-}
-#progressBar{
- height:100%;width:0;background:#45df82;
- transition:.3s
-}
-#progressText{color:#45df82;font-weight:bold}
-#water{font-size:25px;color:#45df82}
-.week{
- display:flex;align-items:end;gap:8px;
- height:150px;margin-top:20px
-}
-.day{
- flex:1;text-align:center;font-size:11px
-}
-.bar{
- background:#45df82;border-radius:7px 7px 0 0;
- min-height:3px;width:100%
-}
-small{color:#aab8ae}
+body{margin:0;background:var(--bg);color:#f5fff8;font-family:Arial,sans-serif;padding-bottom:82px}
+header{padding:22px 18px 14px;text-align:center;background:linear-gradient(145deg,#173c2b,#102019)}
+header h1{margin:0;color:var(--green);font-size:29px}
+header p{margin:8px 0 0;color:var(--muted)}
+main{max-width:720px;margin:auto;padding:14px}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);padding:17px;border-radius:17px;margin:12px 0}
+h2{font-size:20px;color:var(--green);margin:0 0 13px}
+h3{font-size:16px;margin:16px 0 8px}
+p{line-height:1.45}
+small,.muted{color:var(--muted)}
+input,textarea,select,button{font:inherit;border-radius:10px}
+input,textarea,select{width:100%;padding:12px;background:#f5fff8;color:#14251a;border:0;margin:6px 0 12px}
+textarea{resize:vertical}
+button{border:0;background:var(--green);color:#102019;padding:12px 15px;font-weight:bold;cursor:pointer}
+button.secondary{background:#304b3a;color:#f5fff8}
+button.danger{background:#6b3434;color:white}
+button:active{transform:scale(.98)}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{flex:1;min-width:0}
+.task{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.task input{width:20px;height:20px;margin:0;accent-color:var(--green)}
+.progress{height:13px;background:#34483a;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:var(--green);width:0%;transition:width .2s}
+.stat{font-size:28px;color:var(--green);font-weight:bold}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu-button{min-height:88px;background:var(--panel2);color:white;border:1px solid var(--line);border-radius:15px;text-align:left;padding:14px;font-size:16px}
+.menu-button span{display:block;font-size:25px;margin-bottom:7px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#14231a;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:10}
+.bottom-nav button{background:transparent;color:var(--muted);padding:7px 2px;font-size:12px;font-weight:normal}
+.bottom-nav button b{display:block;font-size:20px;margin-bottom:3px}
+.bottom-nav button.active{color:var(--green);font-weight:bold}
+.top-actions{display:flex;gap:8px;margin:8px 0}
+.top-actions button{flex:1}
+.chart{display:flex;align-items:flex-end;gap:5px;height:145px;border-bottom:1px solid #718477;padding-top:10px;margin:15px 0}
+.bar-wrap{flex:1;min-width:0;text-align:center;font-size:10px;color:var(--muted)}
+.bar{width:100%;background:var(--green);border-radius:5px 5px 0 0;min-height:2px}
+.history-item,.reminder-item{padding:11px;background:var(--panel2);border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
+.reminder-item{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.reminder-item button{padding:8px 10px}
+.notice{padding:10px;border-radius:10px;background:#263b2d;color:var(--muted);font-size:13px}
+.back{margin:0 0 10px}
+@media(min-width:600px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-
 <header>
-<h1>💪 FitTakip 2.0</h1>
-<p>Her gün kendinin daha iyi bir versiyonu!</p>
-<small id="today"></small>
+  <h1>💪 FitTakip</h1>
+  <p>Her gün kendine iyi bak, küçük adımlarla ilerle.</p>
 </header>
+<main>
+  <section class="screen active" id="home">
+    <div class="card">
+      <h2>Merhaba <span id="homeName">👋</span></h2>
+      <p id="todayText" class="muted"></p>
+      <p>Bugünkü ilerlemen</p>
+      <div class="progress"><span id="homeProgress"></span></div>
+      <p id="homeProgressText" class="muted">Spor görevleri: 0/5</p>
+    </div>
+    <div class="card">
+      <h2>Menü</h2>
+      <div class="menu-grid">
+        <button class="menu-button" data-go="sport"><span>🏃</span>Spor</button>
+        <button class="menu-button" data-go="food"><span>🍎</span>Beslenme</button>
+        <button class="menu-button" data-go="water"><span>💧</span>Su Takibi</button>
+        <button class="menu-button" data-go="alarms"><span>🔔</span>Alarmlar</button>
+        <button class="menu-button" data-go="stats"><span>📊</span>İstatistikler</button>
+        <button class="menu-button" data-go="profile"><span>👤</span>Profilim</button>
+        <button class="menu-button" data-go="sleep"><span>🌙</span>Uyku Takibi</button>
+      </div>
+    </div>
+  </section>
 
-<div class="card">
-<h2>📅 Günlük Kayıt</h2>
-<input type="date" id="selectedDate">
-<small>Geçmiş günlerini de seçip inceleyebilirsin.</small>
-</div>
+  <section class="screen" id="sport">
+    <button class="secondary back" data-go="home">← Ana sayfa</button>
+    <div class="card">
+      <h2>🏃 Spor Takibi</h2>
+      <label for="selectedDate">Kayıt tarihi</label><input type="date" id="selectedDate">
+      <p id="progressText" class="muted">0% tamamlandı</p>
+      <div class="progress"><span id="progressBar"></span></div>
+      <div id="tasks"></div>
+    </div>
+    <div class="card">
+      <h2>⏱️ Spor sürem</h2>
+      <label for="sportMinutes">Bugünkü hareket süren (dakika)</label>
+      <input type="number" min="0" id="sportMinutes" placeholder="Örn. 20">
+      <button id="saveSport">Spor kaydını kaydet</button>
+      <p id="sportMessage" class="muted"></p>
+    </div>
+  </section>
 
-<div class="card">
-<h2>🏋️ Spor Takibi</h2>
-<p id="progressText">0% tamamlandı</p>
-<div class="progress">
-<div id="progressBar"></div>
-</div>
-<div id="tasks"></div>
-</div>
+  <section class="screen" id="food">
+    <button class="secondary back" data-go="home">← Ana sayfa</button>
+    <div class="card">
+      <h2>🍎 Beslenme Günlüğü</h2>
+      <p class="muted">Gün içinde yediklerini not edebilirsin. Öğün atlamak veya kendini kısıtlamak zorunda değilsin.</p>
+      <label>Kahvaltı</label><input id="breakfast" placeholder="Ne yedin?">
+      <label>Öğle yemeği</label><input id="lunch" placeholder="Ne yedin?">
+      <label>Akşam yemeği</label><input id="dinner" placeholder="Ne yedin?">
+      <label>Ara öğün</label><input id="snack" placeholder="Ne yedin?">
+      <label>Günlük not</label><textarea id="notes" rows="4" placeholder="Bugünkü düşüncelerin..."></textarea>
+      <button id="saveFood">Beslenme kaydını kaydet</button>
+      <p id="foodMessage" class="muted"></p>
+    </div>
+  </section>
 
-<div class="card">
-<h2>🍎 Beslenme Günlüğü</h2>
-<p>Kahvaltı</p>
-<input id="breakfast" placeholder="Ne yedin?">
-<p>Öğle yemeği</p>
-<input id="lunch" placeholder="Ne yedin?">
-<p>Akşam yemeği</p>
-<input id="dinner" placeholder="Ne yedin?">
-<p>Ara öğün</p>
-<input id="snack" placeholder="Ne yedin?">
-</div>
+  <section class="screen" id="water">
+    <button class="secondary back" data-go="home">← Ana sayfa</button>
+    <div class="card">
+      <h2>💧 Su Takibi</h2>
+      <p class="stat" id="waterCount">0 ml</p>
+      <label for="waterAmount">İçtiğin miktar (ml)</label>
+      <div class="row"><input type="number" id="waterAmount" min="1" value="250"><button id="addWater">Ekle</button></div>
+      <button class="secondary" id="undoWater">Son eklemeyi geri al</button>
+      <p id="waterMessage" class="muted"></p>
+      <p class="notice">Su ihtiyacı kişiden kişiye ve günün koşullarına göre değişebilir. Bu ekran yalnızca kayıt tutmak içindir.</p>
+    </div>
+  </section>
 
-<div class="card">
-<h2>💧 Su Takibi</h2>
-<div id="water">0 bardak</div>
-<button onclick="changeWater(1)">+ Su içtim</button>
-<button onclick="changeWater(-1)">- Geri al</button>
-</div>
+  <section class="screen" id="alarms">
+    <button class="secondary back" data-go="home">← Ana sayfa</button>
+    <div class="card">
+      <h2>🔔 Hatırlatmalarım</h2>
+      <label>Hatırlatma türü</label>
+      <select id="reminderType">
+        <option>💧 Su içme zamanı</option><option>🏃 Hareket zamanı</option>
+        <option>🚶 Kısa mola zamanı</option><option>🌿 Dinlenme zamanı</option><option>📝 Diğer</option>
+      </select>
+      <label>Saat</label><input type="time" id="reminderTime">
+      <button id="addReminder">+ Hatırlatma ekle</button>
+      <button class="secondary" id="askPermission">Bildirim izni ver</button>
+      <p id="reminderMessage" class="muted"></p>
+      <h3>Eklediğim hatırlatmalar</h3><div id="reminderList"></div>
+      <p class="notice">Not: Hatırlatmalar, bu sayfa açıkken kontrol edilir. Sayfa kapalıyken veya cihaz uygulamayı durdurduğunda bildirim gelmeyebilir.</p>
+    </div>
+  </section>
 
-<div class="card">
-<h2>📝 Günlük Notların</h2>
-<textarea id="notes" rows="4"
-placeholder="Bugünkü düşüncelerin..."></textarea>
-</div>
+  <section class="screen" id="stats">
+    <button class="secondary back" data-go="home">← Ana sayfa</button>
+    <div class="card">
+      <h2>📊 İstatistikler</h2>
+      <h3>Son 7 gün – spor dakikaları</h3><div id="weekChart" class="chart"></div>
+      <h3>Son 30 gün – spor dakikaları</h3><div id="monthChart" class="chart"></div>
+      <h3>Geçmiş kayıtlar</h3><div id="historyList"></div>
+    </div>
+  </section>
 
-<div class="card">
-<h2>📊 Haftalık Gelişim</h2>
-<p>Son 7 günün spor tamamlama oranı</p>
-<div class="week" id="weekly"></div>
-<p id="weeklyText"></p>
-</div>
+  <section class="screen" id="profile">
+    <button class="secondary back" data-go="home">← Ana sayfa</button>
+    <div class="card">
+      <h2>👤 Profilim ve hedeflerim</h2>
+      <label>Adım</label><input id="profileName" placeholder="Adını yaz">
+      <h3>Günlük hareket hedefi (dakika)</h3><input id="sportTarget" type="number" min="1" value="30">
+      <h3>Günlük su hedefi (ml)</h3><input id="waterTarget" type="number" min="1" value="2000">
+      <button id="saveProfile">Profili kaydet</button>
+      <p id="profileMessage" class="muted"></p>
+      <p class="notice">Hedefleri kendi yaşına, ihtiyaçlarına ve günlük koşullarına uygun, esnek hedefler olarak belirle.</p>
+    </div>
+  </section>
 
-<div class="card">
-<h2>💾 Kayıt Durumu</h2>
-<p id="status">Otomatik kayıt hazır.</p>
-<button onclick="saveDay()">Şimdi Kaydet</button>
-</div>
+  <section class="screen" id="sleep">
+    <button class="secondary back" data-go="home">← Ana sayfa</button>
+    <div class="card">
+      <h2>🌙 Uyku Takibi</h2>
+      <label>Tarih</label><input type="date" id="sleepDate">
+      <label>Uyuduğun saat</label><input type="time" id="sleepStart">
+      <label>Uyandığın saat</label><input type="time" id="sleepEnd">
+      <label>Not (isteğe bağlı)</label><textarea id="sleepNote" rows="3" placeholder="Nasıl dinlendiğini not et..."></textarea>
+      <button id="saveSleep">Uyku kaydını kaydet</button>
+      <p id="sleepMessage" class="muted"></p>
+      <h3>Önceki kayıtlar</h3><div id="sleepHistory"></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="active" data-go="home"><b>⌂</b>Ana Sayfa</button>
+  <button data-go="sport"><b>🏃</b>Spor</button>
+  <button data-go="water"><b>💧</b>Su</button>
+  <button data-go="stats"><b>📊</b>İstatistik</button>
+</nav>
 
 <script>
-const taskNames=[
-"Isınma hareketleri",
-"Yürüyüş",
-"Kol ve omuz egzersizleri",
-"Bacak egzersizleri",
-"Esneme hareketleri"
-];
-
 const $=id=>document.getElementById(id);
-let currentDate=localDate();
-let currentData=null;
+const TASKS=["Isınma hareketleri","Yürüyüş","Kol ve omuz hareketleri","Bacak hareketleri","Esneme hareketleri"];
+const PROFILE_KEY="fittakip_3_profile_targets";
+const HISTORY_KEY="fittakip_3_daily_history";
+const REMINDER_KEY="fittakip_reminders";
+const FIRED_KEY="fittakip_reminders_fired";
+const SLEEP_KEY="fittakip_sleep_records";
+let selectedDay=localDate();
+let dayData=null;
+let lastWaterAdded=0;
 
 function localDate(d=new Date()){
- const y=d.getFullYear();
- const m=String(d.getMonth()+1).padStart(2,"0");
- const day=String(d.getDate()).padStart(2,"0");
- return `${y}-${m}-${day}`;
+ const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 }
-
-function key(date){
- return "fittakip_2_"+date;
-}
-
-function blank(){
- return {
- tasks:[false,false,false,false,false],
- breakfast:"",
- lunch:"",
- dinner:"",
- snack:"",
- notes:"",
- water:0
- };
-}
-
-function loadDay(date){
- currentDate=date;
- $("selectedDate").value=date;
- $("today").textContent=
- new Date(date+"T12:00:00").toLocaleDateString("tr-TR");
-
- let saved=localStorage.getItem(key(date));
- currentData=saved?JSON.parse(saved):blank();
-
- // Eski sürümün bugünkü kayıtlarını koru
- if(!saved && date===localDate()){
-  const old=localStorage.getItem("fittakip");
-  if(old){
-   try{
-    const previous=JSON.parse(old);
-    currentData.breakfast=previous.breakfast||"";
-    currentData.lunch=previous.lunch||"";
-    currentData.dinner=previous.dinner||"";
-    currentData.snack=previous.snack||"";
-    currentData.notes=previous.notes||"";
-    currentData.tasks=previous.tasks||currentData.tasks;
-   }catch(e){}
-  }
-  currentData.water=Number(localStorage.getItem("water")||0);
- }
-
- $("breakfast").value=currentData.breakfast;
- $("lunch").value=currentData.lunch;
- $("dinner").value=currentData.dinner;
- $("snack").value=currentData.snack;
- $("notes").value=currentData.notes;
-
- renderTasks();
- renderWater();
- renderProgress();
- renderWeek();
-}
-
+function dayKey(date){return "fittakip_2_"+date;}
+function blankDay(){return {tasks:[false,false,false,false,false],breakfast:"",lunch:"",dinner:"",snack:"",notes:"",water:0};}
+function safeRead(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"");}catch(e){return fallback;}}
 function saveDay(){
- if(!currentData)return;
-
- currentData.breakfast=$("breakfast").value;
- currentData.lunch=$("lunch").value;
- currentData.dinner=$("dinner").value;
- currentData.snack=$("snack").value;
- currentData.notes=$("notes").value;
-
- localStorage.setItem(key(currentDate),JSON.stringify(currentData));
- $("status").textContent="✅ Otomatik kayıt yapıldı!";
- renderWeek();
+ if(!dayData)return;
+ ["breakfast","lunch","dinner","snack","notes"].forEach(id=>dayData[id]=$(id).value);
+ localStorage.setItem(dayKey(selectedDay),JSON.stringify(dayData));
+ $("foodMessage").textContent="Kayıt kaydedildi.";
 }
-
+function loadDay(date){
+ selectedDay=date;$("selectedDate").value=date;
+ dayData=safeRead(dayKey(date),null)||blankDay();
+ ["breakfast","lunch","dinner","snack","notes"].forEach(id=>$(id).value=dayData[id]||"");
+ $("sportMinutes").value=(safeRead(HISTORY_KEY,{})[date]||{}).sport??"";
+ renderTasks();renderWater();updateHome();drawStats();
+}
 function renderTasks(){
- $("tasks").innerHTML="";
- taskNames.forEach((name,i)=>{
-  const label=document.createElement("label");
-  label.className="task";
-  const checkbox=document.createElement("input");
-  checkbox.type="checkbox";
-  checkbox.checked=!!currentData.tasks[i];
-  checkbox.addEventListener("change",()=>{
-   currentData.tasks[i]=checkbox.checked;
-   saveDay();
-   renderProgress();
-  });
-  label.append(checkbox,document.createTextNode(" "+name));
-  $("tasks").appendChild(label);
+ $("tasks").textContent="";
+ TASKS.forEach((name,i)=>{
+  const label=document.createElement("label");label.className="task";
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!dayData.tasks[i];
+  cb.addEventListener("change",()=>{dayData.tasks[i]=cb.checked;saveDay();renderTasksProgress();updateHome();});
+  label.append(cb,document.createTextNode(name));$("tasks").append(label);
+ });
+ renderTasksProgress();
+}
+function renderTasksProgress(){
+ const done=dayData.tasks.filter(Boolean).length,p=Math.round(done/TASKS.length*100);
+ $("progressBar").style.width=p+"%";$("progressText").textContent=p+"% tamamlandı";
+}
+function waterKey(date=selectedDay){return "fittakip_water_ml_"+date;}
+function waterTotal(){return Number(localStorage.getItem(waterKey()))||0;}
+function renderWater(){$("waterCount").textContent=waterTotal()+" ml";}
+function updateHome(){
+ const done=dayData.tasks.filter(Boolean).length,p=Math.round(done/TASKS.length*100);
+ $("homeProgress").style.width=p+"%";$("homeProgressText").textContent="Spor görevleri: "+done+"/"+TASKS.length;
+ $("homeName").textContent=(safeRead(PROFILE_KEY,{})["ft3-name"]||"👋");
+}
+function readHistory(){return safeRead(HISTORY_KEY,{});}
+function saveSportRecord(){
+ const value=Math.max(0,Number($("sportMinutes").value)||0),records=readHistory();
+ records[selectedDay]=records[selectedDay]||{sport:0,water:0};
+ records[selectedDay].sport=value;records[selectedDay].water=waterTotal();
+ localStorage.setItem(HISTORY_KEY,JSON.stringify(records));
+ $("sportMessage").textContent="Spor süresi kaydedildi.";drawStats();
+}
+function addWater(){
+ const amount=Math.max(0,Number($("waterAmount").value)||0);if(!amount)return;
+ const total=waterTotal()+amount;lastWaterAdded=amount;
+ localStorage.setItem(waterKey(),String(total));
+ const records=readHistory();records[selectedDay]=records[selectedDay]||{sport:0,water:0};
+ records[selectedDay].water=total;localStorage.setItem(HISTORY_KEY,JSON.stringify(records));
+ renderWater();$("waterMessage").textContent=amount+" ml eklendi.";drawStats();
+}
+function undoWater(){
+ if(!lastWaterAdded)return;
+ const total=Math.max(0,waterTotal()-lastWaterAdded);lastWaterAdded=0;
+ localStorage.setItem(waterKey(),String(total));
+ const records=readHistory();records[selectedDay]=records[selectedDay]||{sport:0,water:0};
+ records[selectedDay].water=total;localStorage.setItem(HISTORY_KEY,JSON.stringify(records));
+ renderWater();$("waterMessage").textContent="Son ekleme geri alındı.";drawStats();
+}
+function drawChart(id,days){
+ const el=$(id);el.textContent="";const records=readHistory(),dates=[];
+ for(let i=days-1;i>=0;i--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);dates.push(localDate(d));}
+ const max=Math.max(30,...dates.map(d=>Number(records[d]?.sport||0)));
+ dates.forEach(date=>{
+  const wrap=document.createElement("div");wrap.className="bar-wrap";
+  const bar=document.createElement("div");bar.className="bar";
+  const v=Number(records[date]?.sport||0);bar.style.height=Math.max(2,v/max*105)+"px";bar.title=v+" dakika";
+  const label=document.createElement("div");label.textContent=days===7?new Date(date+"T12:00:00").toLocaleDateString("tr-TR",{weekday:"short"}):date.slice(8,10)+"/"+date.slice(5,7);
+  wrap.append(bar,label);el.append(wrap);
  });
 }
-
-function renderProgress(){
- const done=currentData.tasks.filter(Boolean).length;
- const percent=Math.round(done/taskNames.length*100);
- $("progressBar").style.width=percent+"%";
- $("progressText").textContent=percent+"% tamamlandı";
+function drawStats(){
+ drawChart("weekChart",7);drawChart("monthChart",30);
+ const el=$("historyList");el.textContent="";const records=readHistory(),dates=Object.keys(records).sort().reverse();
+ if(!dates.length){el.textContent="Henüz kayıt yok.";return;}
+ dates.forEach(date=>{const div=document.createElement("div");div.className="history-item";div.textContent=date+" | Spor: "+(records[date].sport||0)+" dk | Su: "+(records[date].water||0)+" ml";el.append(div);});
 }
-
-function renderWater(){
- $("water").textContent=currentData.water+" bardak";
+function loadProfile(){
+ const p=safeRead(PROFILE_KEY,{});
+ $("profileName").value=p["ft3-name"]||"";
+ $("sportTarget").value=p["ft3-sport-target"]||30;
+ $("waterTarget").value=p["ft3-water-target"]||2000;
+ updateHome();
 }
-
-function changeWater(amount){
- currentData.water=Math.max(0,currentData.water+amount);
- renderWater();
- saveDay();
+function saveProfile(){
+ const p={"ft3-name":$("profileName").value,"ft3-sport-target":$("sportTarget").value,"ft3-water-target":$("waterTarget").value};
+ localStorage.setItem(PROFILE_KEY,JSON.stringify(p));$("profileMessage").textContent="Profil kaydedildi.";updateHome();
 }
-
-function renderWeek(){
- const container=$("weekly");
- container.innerHTML="";
- let total=0;
-
- for(let i=6;i>=0;i--){
-  const d=new Date();
-  d.setDate(d.getDate()-i);
-  const date=localDate(d);
-  const saved=localStorage.getItem(key(date));
-  let data=saved?JSON.parse(saved):blank();
-  const percent=Math.round(
-   data.tasks.filter(Boolean).length/taskNames.length*100
-  );
-  total+=percent;
-
-  const day=document.createElement("div");
-  day.className="day";
-  const bar=document.createElement("div");
-  bar.className="bar";
-  bar.style.height=Math.max(percent,3)+"%";
-  day.append(bar);
-  const label=document.createElement("p");
-  label.textContent=d.toLocaleDateString("tr-TR",{weekday:"short"});
-  day.append(label);
-  container.append(day);
- }
- $("weeklyText").textContent=
- "7 günlük ortalama: "+Math.round(total/7)+"%";
+function getReminders(){return safeRead(REMINDER_KEY,[]);}
+function renderReminders(){
+ const list=$("reminderList");list.textContent="";
+ getReminders().forEach((item,index)=>{
+  const div=document.createElement("div");div.className="reminder-item";
+  const span=document.createElement("span");span.textContent=item.time+" — "+item.type;
+  const btn=document.createElement("button");btn.className="danger";btn.textContent="Sil";
+  btn.addEventListener("click",()=>{const a=getReminders();a.splice(index,1);localStorage.setItem(REMINDER_KEY,JSON.stringify(a));renderReminders();});
+  div.append(span,btn);list.append(div);
+ });
+ if(!getReminders().length)list.textContent="Henüz hatırlatma eklemedin.";
 }
-
-["breakfast","lunch","dinner","snack","notes"].forEach(id=>{
- $(id).addEventListener("input",saveDay);
+function checkReminders(){
+ const now=new Date(),today=localDate(now),time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ const fired=safeRead(FIRED_KEY,{});
+ getReminders().forEach(item=>{
+  const k=today+"_"+item.time;
+  if(item.time===time&&!fired[k]){
+   fired[k]=true;localStorage.setItem(FIRED_KEY,JSON.stringify(fired));
+   if("Notification"in window&&Notification.permission==="granted")new Notification("FitTakip Hatırlatması",{body:item.type});
+   else alert("FitTakip: "+item.type);
+  }
+ });
+}
+function loadSleep(){
+ $("sleepDate").value=localDate();
+ const records=safeRead(SLEEP_KEY,{}),item=records[$("sleepDate").value]||{};
+ $("sleepStart").value=item.start||"";$("sleepEnd").value=item.end||"";$("sleepNote").value=item.note||"";
+ renderSleepHistory();
+}
+function renderSleepHistory(){
+ const el=$("sleepHistory");el.textContent="";const records=safeRead(SLEEP_KEY,{}),dates=Object.keys(records).sort().reverse();
+ if(!dates.length){el.textContent="Henüz uyku kaydı yok.";return;}
+ dates.forEach(date=>{const div=document.createElement("div");div.className="history-item";const r=records[date];div.textContent=date+" | "+(r.start||"—")+" – "+(r.end||"—")+(r.note?" | "+r.note:"");el.append(div);});
+}
+function navigate(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));
+ document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));
+ window.scrollTo(0,0);
+ if(id==="stats")drawStats();if(id==="alarms")renderReminders();if(id==="sleep")renderSleepHistory();
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+$("selectedDate").addEventListener("change",()=>loadDay($("selectedDate").value||localDate()));
+$("saveSport").addEventListener("click",saveSportRecord);
+$("saveFood").addEventListener("click",saveDay);
+["breakfast","lunch","dinner","snack","notes"].forEach(id=>$(id).addEventListener("change",saveDay));
+$("addWater").addEventListener("click",addWater);$("undoWater").addEventListener("click",undoWater);
+$("saveProfile").addEventListener("click",saveProfile);
+$("addReminder").addEventListener("click",()=>{
+ const time=$("reminderTime").value;if(!time){$("reminderMessage").textContent="Önce saat seç.";return;}
+ const items=getReminders();items.push({time,type:$("reminderType").value});items.sort((a,b)=>a.time.localeCompare(b.time));
+ localStorage.setItem(REMINDER_KEY,JSON.stringify(items));$("reminderMessage").textContent="Hatırlatma eklendi.";renderReminders();
 });
-
-$("selectedDate").addEventListener("change",()=>{
- saveDay();
- loadDay($("selectedDate").value);
+$("askPermission").addEventListener("click",async()=>{
+ if(!("Notification"in window)){$("reminderMessage").textContent="Bu tarayıcı bildirimleri desteklemiyor.";return;}
+ const permission=await Notification.requestPermission();$("reminderMessage").textContent=permission==="granted"?"Bildirim izni verildi.":"Bildirim izni verilmedi.";
 });
-
-loadDay(currentDate);
+$("sleepDate").addEventListener("change",()=>{
+ const r=safeRead(SLEEP_KEY,{}),item=r[$("sleepDate").value]||{};
+ $("sleepStart").value=item.start||"";$("sleepEnd").value=item.end||"";$("sleepNote").value=item.note||"";
+});
+$("saveSleep").addEventListener("click",()=>{
+ const date=$("sleepDate").value;if(!date){$("sleepMessage").textContent="Tarih seç.";return;}
+ const r=safeRead(SLEEP_KEY,{});r[date]={start:$("sleepStart").value,end:$("sleepEnd").value,note:$("sleepNote").value};
+ localStorage.setItem(SLEEP_KEY,JSON.stringify(r));$("sleepMessage").textContent="Uyku kaydı kaydedildi.";renderSleepHistory();
+});
+$("todayText").textContent=new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+loadProfile();loadDay(selectedDay);renderReminders();loadSleep();checkReminders();setInterval(checkReminders,30000);
 </script>
-<!-- FITTAKIP 3.0 - HEDEFLER -->
-<style>
-.ft3 {
-  background:#173b30;
-  color:white;
-  padding:18px;
-  margin:20px 0;
-  border-radius:16px;
-  font-family:Arial,sans-serif;
-}
-.ft3 h2 { margin-top:0; }
-.ft3 label { display:block; margin-top:12px; }
-.ft3 input {
-  box-sizing:border-box;
-  width:100%;
-  padding:11px;
-  margin-top:5px;
-  border:0;
-  border-radius:8px;
-}
-.ft3 button {
-  margin-top:14px;
-  padding:11px 16px;
-  border:0;
-  border-radius:8px;
-  background:#b8edc9;
-  color:#173b30;
-  font-weight:bold;
-}
-.ft3 progress {
-  width:100%;
-  height:18px;
-  margin-top:8px;
-  accent-color:#8ce0a9;
-}
-.ft3 .ft3-item { margin:18px 0; }
-</style>
-
-<section class="ft3">
-  <h2>🌿 FitTakip 3.0</h2>
-  <h3>👤 Profilim</h3>
-  <label>Adım
-    <input id="ft3-name" placeholder="Adını yaz">
-  </label>
-
-  <h3>🎯 Günlük hedeflerim</h3>
-  <label>Günlük spor hedefi (dakika)
-    <input id="ft3-sport-target" type="number" min="1" value="30">
-  </label>
-  <label>Bugünkü spor sürem (dakika)
-    <input id="ft3-sport-done" type="number" min="0" value="0">
-  </label>
-
-  <div class="ft3-item">
-    <strong>Spor ilerlemesi</strong>
-    <progress id="ft3-sport-progress" max="100" value="0"></progress>
-    <div id="ft3-sport-text">0%</div>
-  </div>
-
-  <label>Günlük su hedefi (ml)
-    <input id="ft3-water-target" type="number" min="1" value="2000">
-  </label>
-  <label>Bugün içtiğim su (ml)
-    <input id="ft3-water-done" type="number" min="0" value="0">
-  </label>
-
-  <div class="ft3-item">
-    <strong>Su ilerlemesi</strong>
-    <progress id="ft3-water-progress" max="100" value="0"></progress>
-    <div id="ft3-water-text">0%</div>
-  </div>
-
-  <button type="button" id="ft3-save">Kaydet</button>
-  <p id="ft3-message">Bilgilerini kaydedebilirsin.</p>
-</section>
-
-<script>
-(function () {
-  const ids = [
-    "ft3-name",
-    "ft3-sport-target",
-    "ft3-sport-done",
-    "ft3-water-target",
-    "ft3-water-done"
-  ];
-
-  const key = "fittakip_3_profile_targets";
-
-  function updateProgress(doneId, targetId, barId, textId) {
-    const done = Math.max(0, Number(document.getElementById(doneId).value) || 0);
-    const target = Math.max(1, Number(document.getElementById(targetId).value) || 1);
-    const percent = Math.min(100, Math.round(done / target * 100));
-    document.getElementById(barId).value = percent;
-    document.getElementById(textId).textContent = percent + "% tamamlandı";
-  }
-
-  function update() {
-    updateProgress("ft3-sport-done", "ft3-sport-target",
-      "ft3-sport-progress", "ft3-sport-text");
-    updateProgress("ft3-water-done", "ft3-water-target",
-      "ft3-water-progress", "ft3-water-text");
-  }
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || "{}");
-    ids.forEach(id => {
-      if (saved[id] !== undefined) {
-        document.getElementById(id).value = saved[id];
-      }
-    });
-  } catch (e) {}
-
-  document.getElementById("ft3-save").addEventListener("click", function () {
-    const data = {};
-    ids.forEach(id => {
-      data[id] = document.getElementById(id).value;
-    });
-    try {
-      localStorage.setItem(key, JSON.stringify(data));
-      document.getElementById("ft3-message").textContent = "Kaydedildi! ✅";
-    } catch (e) {
-      document.getElementById("ft3-message").textContent = "Kayıt yapılamadı.";
-    }
-    update();
-  });
-
-  ids.forEach(id => {
-    document.getElementById(id).addEventListener("input", update);
-  });
-  update();
-})();
-</script>
- 
-<!-- FITTAKIP 3.0 - GRAFIK VE GECMIS -->
-<style>
-.ft-history {
-  background:#173b30;
-  color:white;
-  padding:18px;
-  margin:20px 0;
-  border-radius:16px;
-  font-family:Arial,sans-serif;
-}
-.ft-history input {
-  box-sizing:border-box;
-  width:100%;
-  padding:11px;
-  margin:7px 0 14px;
-  border:0;
-  border-radius:8px;
-}
-.ft-history button {
-  background:#b8edc9;
-  color:#173b30;
-  border:0;
-  padding:11px 16px;
-  border-radius:8px;
-  font-weight:bold;
-}
-.ft-chart {
-  display:flex;
-  align-items:flex-end;
-  gap:7px;
-  height:145px;
-  margin:15px 0;
-  border-bottom:1px solid #aaa;
-}
-.ft-bar-wrap {
-  flex:1;
-  min-width:0;
-  text-align:center;
-  font-size:10px;
-}
-.ft-bar {
-  background:#8ce0a9;
-  border-radius:5px 5px 0 0;
-  min-height:2px;
-  width:100%;
-}
-.ft-history-item {
-  padding:10px;
-  margin:8px 0;
-  background:#285346;
-  border-radius:8px;
-}
-.ft-muted { color:#c6ddd2; font-size:12px; }
-</style>
-
-<section class="ft-history">
-  <h2>📅 Günlük Kayıtlarım</h2>
-
-  <label>Tarih</label>
-  <input type="date" id="ft-h-date">
-
-  <label>Spor sürem (dakika)</label>
-  <input type="number" id="ft-h-sport" min="0" placeholder="Örn. 30">
-
-  <label>İçtiğim su (ml)</label>
-  <input type="number" id="ft-h-water" min="0" placeholder="Örn. 1500">
-
-  <button type="button" id="ft-h-save">Günü Kaydet</button>
-  <p id="ft-h-message" class="ft-muted"></p>
-
-  <hr>
-  <h3>📊 Haftalık Spor Grafiği</h3>
-  <div id="ft-h-week" class="ft-chart"></div>
-
-  <h3>📈 Son 30 Günlük Spor Grafiği</h3>
-  <div id="ft-h-month" class="ft-chart"></div>
-
-  <hr>
-  <h3>🗂️ Geçmiş Kayıtlarım</h3>
-  <div id="ft-h-history"></div>
-</section>
-
-<script>
-(function () {
-  const KEY = "fittakip_3_daily_history";
-  const dateInput = document.getElementById("ft-h-date");
-  const sportInput = document.getElementById("ft-h-sport");
-  const waterInput = document.getElementById("ft-h-water");
-  const message = document.getElementById("ft-h-message");
-
-  function localDate(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return y + "-" + m + "-" + day;
-  }
-
-  function getRecords() {
-    try {
-      return JSON.parse(localStorage.getItem(KEY) || "{}");
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function showDate() {
-    const records = getRecords();
-    const item = records[dateInput.value];
-    sportInput.value = item ? item.sport : "";
-    waterInput.value = item ? item.water : "";
-    message.textContent = item ? "Bu tarihe ait kayıt yüklendi." : "";
-  }
-
-  function drawChart(elementId, days) {
-    const records = getRecords();
-    const container = document.getElementById(elementId);
-    container.textContent = "";
-    const dates = [];
-
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setHours(12, 0, 0, 0);
-      d.setDate(d.getDate() - i);
-      dates.push(localDate(d));
-    }
-
-    const max = Math.max(
-      30,
-      ...dates.map(date => Number(records[date]?.sport || 0))
-    );
-
-    dates.forEach(date => {
-      const value = Number(records[date]?.sport || 0);
-      const wrap = document.createElement("div");
-      wrap.className = "ft-bar-wrap";
-
-      const bar = document.createElement("div");
-      bar.className = "ft-bar";
-      bar.style.height = Math.max(2, value / max * 105) + "px";
-      bar.title = value + " dakika";
-
-      const label = document.createElement("div");
-      label.textContent = date.slice(8, 10) + "/" + date.slice(5, 7);
-
-      wrap.appendChild(bar);
-      wrap.appendChild(label);
-      container.appendChild(wrap);
-    });
-  }
-
-  function drawHistory() {
-    const records = getRecords();
-    const container = document.getElementById("ft-h-history");
-    container.textContent = "";
-
-    const dates = Object.keys(records).sort().reverse();
-
-    if (!dates.length) {
-      container.textContent = "Henüz kayıt bulunmuyor.";
-      return;
-    }
-
-    dates.forEach(date => {
-      const item = document.createElement("div");
-      item.className = "ft-history-item";
-      item.textContent =
-        date + " | Spor: " + records[date].sport +
-        " dakika | Su: " + records[date].water + " ml";
-      container.appendChild(item);
-    });
-  }
-
-  function refresh() {
-    drawChart("ft-h-week", 7);
-    drawChart("ft-h-month", 30);
-    drawHistory();
-  }
-
-  dateInput.value = localDate(new Date());
-  dateInput.addEventListener("change", showDate);
-
-  document.getElementById("ft-h-save").addEventListener("click", function () {
-    const sport = Number(sportInput.value);
-    const water = Number(waterInput.value);
-
-    if (!dateInput.value || sportInput.value === "" ||
-        waterInput.value === "" || sport < 0 || water < 0 ||
-        !Number.isFinite(sport) || !Number.isFinite(water)) {
-      message.textContent = "Lütfen tarih ve geçerli değerleri gir.";
-      return;
-    }
-
-    const records = getRecords();
-    records[dateInput.value] = { sport: sport, water: water };
-
-    try {
-      localStorage.setItem(KEY, JSON.stringify(records));
-      message.textContent = "Günlük kayıt kaydedildi! ✅";
-      refresh();
-    } catch (e) {
-      message.textContent = "Kayıt yapılamadı. Tarayıcı depolamasını kontrol et.";
-    }
-  });
-
-  refresh();
-  showDate();
-})();
-</script>
-
-<!-- FITTAKIP 3.0 - GRAFIK VE GECMIS -->
-<style>
-.ft-history {
-  background:#173b30;
-  color:white;
-  padding:18px;
-  margin:20px 0;
-  border-radius:16px;
-  font-family:Arial,sans-serif;
-}
-.ft-history input {
-  box-sizing:border-box;
-  width:100%;
-  padding:11px;
-  margin:7px 0 14px;
-  border:0;
-  border-radius:8px;
-}
-.ft-history button {
-  background:#b8edc9;
-  color:#173b30;
-  border:0;
-  padding:11px 16px;
-  border-radius:8px;
-  font-weight:bold;
-}
-.ft-chart {
-  display:flex;
-  align-items:flex-end;
-  gap:7px;
-  height:145px;
-  margin:15px 0;
-  border-bottom:1px solid #aaa;
-}
-.ft-bar-wrap {
-  flex:1;
-  min-width:0;
-  text-align:center;
-  font-size:10px;
-}
-.ft-bar {
-  background:#8ce0a9;
-  border-radius:5px 5px 0 0;
-  min-height:2px;
-  width:100%;
-}
-.ft-history-item {
-  padding:10px;
-  margin:8px 0;
-  background:#285346;
-  border-radius:8px;
-}
-.ft-muted { color:#c6ddd2; font-size:12px; }
-</style>
-
-<section class="ft-history">
-  <h2>📅 Günlük Kayıtlarım</h2>
-
-  <label>Tarih</label>
-  <input type="date" id="ft-h-date">
-
-  <label>Spor sürem (dakika)</label>
-  <input type="number" id="ft-h-sport" min="0" placeholder="Örn. 30">
-
-  <label>İçtiğim su (ml)</label>
-  <input type="number" id="ft-h-water" min="0" placeholder="Örn. 1500">
-
-  <button type="button" id="ft-h-save">Günü Kaydet</button>
-  <p id="ft-h-message" class="ft-muted"></p>
-
-  <hr>
-  <h3>📊 Haftalık Spor Grafiği</h3>
-  <div id="ft-h-week" class="ft-chart"></div>
-
-  <h3>📈 Son 30 Günlük Spor Grafiği</h3>
-  <div id="ft-h-month" class="ft-chart"></div>
-
-  <hr>
-  <h3>🗂️ Geçmiş Kayıtlarım</h3>
-  <div id="ft-h-history"></div>
-</section>
-
-<script>
-(function () {
-  const KEY = "fittakip_3_daily_history";
-  const dateInput = document.getElementById("ft-h-date");
-  const sportInput = document.getElementById("ft-h-sport");
-  const waterInput = document.getElementById("ft-h-water");
-  const message = document.getElementById("ft-h-message");
-
-  function localDate(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return y + "-" + m + "-" + day;
-  }
-
-  function getRecords() {
-    try {
-      return JSON.parse(localStorage.getItem(KEY) || "{}");
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function showDate() {
-    const records = getRecords();
-    const item = records[dateInput.value];
-    sportInput.value = item ? item.sport : "";
-    waterInput.value = item ? item.water : "";
-    message.textContent = item ? "Bu tarihe ait kayıt yüklendi." : "";
-  }
-
-  function drawChart(elementId, days) {
-    const records = getRecords();
-    const container = document.getElementById(elementId);
-    container.textContent = "";
-    const dates = [];
-
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setHours(12, 0, 0, 0);
-      d.setDate(d.getDate() - i);
-      dates.push(localDate(d));
-    }
-
-    const max = Math.max(
-      30,
-      ...dates.map(date => Number(records[date]?.sport || 0))
-    );
-
-    dates.forEach(date => {
-      const value = Number(records[date]?.sport || 0);
-      const wrap = document.createElement("div");
-      wrap.className = "ft-bar-wrap";
-
-      const bar = document.createElement("div");
-      bar.className = "ft-bar";
-      bar.style.height = Math.max(2, value / max * 105) + "px";
-      bar.title = value + " dakika";
-
-      const label = document.createElement("div");
-      label.textContent = date.slice(8, 10) + "/" + date.slice(5, 7);
-
-      wrap.appendChild(bar);
-      wrap.appendChild(label);
-      container.appendChild(wrap);
-    });
-  }
-
-  function drawHistory() {
-    const records = getRecords();
-    const container = document.getElementById("ft-h-history");
-    container.textContent = "";
-
-    const dates = Object.keys(records).sort().reverse();
-
-    if (!dates.length) {
-      container.textContent = "Henüz kayıt bulunmuyor.";
-      return;
-    }
-
-    dates.forEach(date => {
-      const item = document.createElement("div");
-      item.className = "ft-history-item";
-      item.textContent =
-        date + " | Spor: " + records[date].sport +
-        " dakika | Su: " + records[date].water + " ml";
-      container.appendChild(item);
-    });
-  }
-
-  function refresh() {
-    drawChart("ft-h-week", 7);
-    drawChart("ft-h-month", 30);
-    drawHistory();
-  }
-
-  dateInput.value = localDate(new Date());
-  dateInput.addEventListener("change", showDate);
-
-  document.getElementById("ft-h-save").addEventListener("click", function () {
-    const sport = Number(sportInput.value);
-    const water = Number(waterInput.value);
-
-    if (!dateInput.value || sportInput.value === "" ||
-        waterInput.value === "" || sport < 0 || water < 0 ||
-        !Number.isFinite(sport) || !Number.isFinite(water)) {
-      message.textContent = "Lütfen tarih ve geçerli değerleri gir.";
-      return;
-    }
-
-    const records = getRecords();
-    records[dateInput.value] = { sport: sport, water: water };
-
-    try {
-      localStorage.setItem(KEY, JSON.stringify(records));
-      message.textContent = "Günlük kayıt kaydedildi! ✅";
-      refresh();
-    } catch (e) {
-      message.textContent = "Kayıt yapılamadı. Tarayıcı depolamasını kontrol et.";
-    }
-  });
-
-  refresh();
-  showDate();
-})();
-</script>
-
-<style>
-.ft-reminder {
-  background:#173b30;
-  color:white;
-  padding:18px;
-  margin:20px 0;
-  border-radius:16px;
-  font-family:Arial,sans-serif;
-}
-.ft-reminder input,.ft-reminder select {
-  box-sizing:border-box;
-  width:100%;
-  padding:12px;
-  margin:8px 0;
-  border:0;
-  border-radius:8px;
-}
-.ft-reminder button {
-  padding:11px 15px;
-  margin:5px 0;
-  border:0;
-  border-radius:8px;
-  background:#b8edc9;
-  color:#173b30;
-  font-weight:bold;
-}
-.ft-reminder-item {
-  background:#285346;
-  padding:12px;
-  margin:8px 0;
-  border-radius:8px;
-}
-.ft-reminder-item button { float:right; }
-</style>
-
-<section class="ft-reminder">
-  <h2>🔔 Hatırlatmalarım</h2>
-  <p>İstediğin saatlerde hatırlatma oluştur.</p>
-
-  <label>Hatırlatma türü</label>
-  <select id="ft-r-type">
-    <option>💧 Su içme zamanı</option>
-    <option>🏃 Spor zamanı</option>
-    <option>🚶 Hareket etme zamanı</option>
-    <option>🌿 Dinlenme zamanı</option>
-    <option>📝 Diğer</option>
-  </select>
-
-  <label>Hatırlatma saati</label>
-  <input type="time" id="ft-r-time">
-
-  <button type="button" id="ft-r-add">+ Hatırlatma Ekle</button>
-  <button type="button" id="ft-r-permission">Bildirim izni ver</button>
-
-  <h3>Eklediğim hatırlatmalar</h3>
-  <div id="ft-r-list"></div>
-  <p id="ft-r-message">Hatırlatmalarını buradan yönetebilirsin.</p>
-</section>
-
-<script>
-(function () {
-  const KEY = "fittakip_reminders";
-  const FIRED = "fittakip_reminders_fired";
-
-  function getItems() {
-    try {
-      return JSON.parse(localStorage.getItem(KEY) || "[]");
-    } catch(e) {
-      return [];
-    }
-  }
-
-  function render() {
-    const list = document.getElementById("ft-r-list");
-    list.textContent = "";
-
-    getItems().forEach((item, index) => {
-      const div = document.createElement("div");
-      div.className = "ft-reminder-item";
-
-      const label = document.createElement("span");
-      label.textContent = item.time + " — " + item.type;
-
-      const remove = document.createElement("button");
-      remove.textContent = "Sil";
-      remove.type = "button";
-      remove.addEventListener("click", function () {
-        const items = getItems();
-        items.splice(index, 1);
-        localStorage.setItem(KEY, JSON.stringify(items));
-        render();
-      });
-
-      div.appendChild(label);
-      div.appendChild(remove);
-      list.appendChild(div);
-    });
-
-    if (!getItems().length) {
-      list.textContent = "Henüz hatırlatma eklemedin.";
-    }
-  }
-
-  document.getElementById("ft-r-add").addEventListener("click", function () {
-    const time = document.getElementById("ft-r-time").value;
-    const type = document.getElementById("ft-r-type").value;
-
-    if (!time) {
-      document.getElementById("ft-r-message").textContent =
-        "Önce bir saat seç.";
-      return;
-    }
-
-    const items = getItems();
-    items.push({time, type});
-    items.sort((a,b) => a.time.localeCompare(b.time));
-
-    localStorage.setItem(KEY, JSON.stringify(items));
-    document.getElementById("ft-r-message").textContent =
-      "Hatırlatma eklendi! ✅";
-    render();
-  });
-
-  document.getElementById("ft-r-permission").addEventListener("click",
-    async function () {
-      if (!("Notification" in window)) {
-        alert("Bu tarayıcı bildirimleri desteklemiyor.");
-        return;
-      }
-
-      const permission = await Notification.requestPermission();
-      document.getElementById("ft-r-message").textContent =
-        permission === "granted"
-          ? "Bildirim izni verildi! ✅"
-          : "Bildirim izni verilmedi.";
-    }
-  );
-
-  function checkReminders() {
-    const now = new Date();
-    const today = now.getFullYear() + "-" +
-      String(now.getMonth()+1).padStart(2,"0") + "-" +
-      String(now.getDate()).padStart(2,"0");
-
-    const current = String(now.getHours()).padStart(2,"0") +
-      ":" + String(now.getMinutes()).padStart(2,"0");
-
-    let fired = {};
-    try {
-      fired = JSON.parse(localStorage.getItem(FIRED) || "{}");
-    } catch(e) {}
-
-    getItems().forEach(item => {
-      const key = today + "_" + item.time;
-      if (item.time === current && !fired[key]) {
-        fired[key] = true;
-        localStorage.setItem(FIRED, JSON.stringify(fired));
-
-        if ("Notification" in window &&
-            Notification.permission === "granted") {
-          new Notification("FitTakip Hatırlatması", {
-            body: item.type
-          });
-        } else {
-          alert("FitTakip: " + item.type);
-        }
-      }
-    });
-  }
-
-  render();
-  checkReminders();
-  setInterval(checkReminders, 30000);
-})();
-</script>
- 
 </body>
 </html>
+
+    
+            
 
 
