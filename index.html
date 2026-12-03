@@ -831,6 +831,182 @@ loadDay(currentDate);
 })();
 </script>
 
+<style>
+.ft-reminder {
+  background:#173b30;
+  color:white;
+  padding:18px;
+  margin:20px 0;
+  border-radius:16px;
+  font-family:Arial,sans-serif;
+}
+.ft-reminder input,.ft-reminder select {
+  box-sizing:border-box;
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:0;
+  border-radius:8px;
+}
+.ft-reminder button {
+  padding:11px 15px;
+  margin:5px 0;
+  border:0;
+  border-radius:8px;
+  background:#b8edc9;
+  color:#173b30;
+  font-weight:bold;
+}
+.ft-reminder-item {
+  background:#285346;
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+}
+.ft-reminder-item button { float:right; }
+</style>
+
+<section class="ft-reminder">
+  <h2>🔔 Hatırlatmalarım</h2>
+  <p>İstediğin saatlerde hatırlatma oluştur.</p>
+
+  <label>Hatırlatma türü</label>
+  <select id="ft-r-type">
+    <option>💧 Su içme zamanı</option>
+    <option>🏃 Spor zamanı</option>
+    <option>🚶 Hareket etme zamanı</option>
+    <option>🌿 Dinlenme zamanı</option>
+    <option>📝 Diğer</option>
+  </select>
+
+  <label>Hatırlatma saati</label>
+  <input type="time" id="ft-r-time">
+
+  <button type="button" id="ft-r-add">+ Hatırlatma Ekle</button>
+  <button type="button" id="ft-r-permission">Bildirim izni ver</button>
+
+  <h3>Eklediğim hatırlatmalar</h3>
+  <div id="ft-r-list"></div>
+  <p id="ft-r-message">Hatırlatmalarını buradan yönetebilirsin.</p>
+</section>
+
+<script>
+(function () {
+  const KEY = "fittakip_reminders";
+  const FIRED = "fittakip_reminders_fired";
+
+  function getItems() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "[]");
+    } catch(e) {
+      return [];
+    }
+  }
+
+  function render() {
+    const list = document.getElementById("ft-r-list");
+    list.textContent = "";
+
+    getItems().forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "ft-reminder-item";
+
+      const label = document.createElement("span");
+      label.textContent = item.time + " — " + item.type;
+
+      const remove = document.createElement("button");
+      remove.textContent = "Sil";
+      remove.type = "button";
+      remove.addEventListener("click", function () {
+        const items = getItems();
+        items.splice(index, 1);
+        localStorage.setItem(KEY, JSON.stringify(items));
+        render();
+      });
+
+      div.appendChild(label);
+      div.appendChild(remove);
+      list.appendChild(div);
+    });
+
+    if (!getItems().length) {
+      list.textContent = "Henüz hatırlatma eklemedin.";
+    }
+  }
+
+  document.getElementById("ft-r-add").addEventListener("click", function () {
+    const time = document.getElementById("ft-r-time").value;
+    const type = document.getElementById("ft-r-type").value;
+
+    if (!time) {
+      document.getElementById("ft-r-message").textContent =
+        "Önce bir saat seç.";
+      return;
+    }
+
+    const items = getItems();
+    items.push({time, type});
+    items.sort((a,b) => a.time.localeCompare(b.time));
+
+    localStorage.setItem(KEY, JSON.stringify(items));
+    document.getElementById("ft-r-message").textContent =
+      "Hatırlatma eklendi! ✅";
+    render();
+  });
+
+  document.getElementById("ft-r-permission").addEventListener("click",
+    async function () {
+      if (!("Notification" in window)) {
+        alert("Bu tarayıcı bildirimleri desteklemiyor.");
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      document.getElementById("ft-r-message").textContent =
+        permission === "granted"
+          ? "Bildirim izni verildi! ✅"
+          : "Bildirim izni verilmedi.";
+    }
+  );
+
+  function checkReminders() {
+    const now = new Date();
+    const today = now.getFullYear() + "-" +
+      String(now.getMonth()+1).padStart(2,"0") + "-" +
+      String(now.getDate()).padStart(2,"0");
+
+    const current = String(now.getHours()).padStart(2,"0") +
+      ":" + String(now.getMinutes()).padStart(2,"0");
+
+    let fired = {};
+    try {
+      fired = JSON.parse(localStorage.getItem(FIRED) || "{}");
+    } catch(e) {}
+
+    getItems().forEach(item => {
+      const key = today + "_" + item.time;
+      if (item.time === current && !fired[key]) {
+        fired[key] = true;
+        localStorage.setItem(FIRED, JSON.stringify(fired));
+
+        if ("Notification" in window &&
+            Notification.permission === "granted") {
+          new Notification("FitTakip Hatırlatması", {
+            body: item.type
+          });
+        } else {
+          alert("FitTakip: " + item.type);
+        }
+      }
+    });
+  }
+
+  render();
+  checkReminders();
+  setInterval(checkReminders, 30000);
+})();
+</script>
+ 
 </body>
 </html>
 
