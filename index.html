@@ -51,6 +51,23 @@ button:active{transform:scale(.98)}
 .reminder-item button{padding:8px 10px}
 .notice{padding:10px;border-radius:10px;background:#263b2d;color:var(--muted);font-size:13px}
 .back{margin:0 0 10px}
+
+.coach-intro{background:linear-gradient(135deg,#203d2d,#17291f);border:1px solid #42634c}
+.month-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.month-tabs button{padding:10px 6px;font-size:13px;background:#304b3a;color:#fff}
+.month-tabs button.active{background:var(--green);color:#102019}
+.coach-card{background:#20352a;border:1px solid #3b5945;border-radius:15px;padding:13px;margin:10px 0}
+.coach-visual{height:145px;border-radius:12px;background:linear-gradient(145deg,#dff6e6,#a9d8b8);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.coach-visual svg{height:130px;width:170px}
+.coach-visual .emoji-visual{font-size:76px;line-height:1}
+.coach-card h3{margin:12px 0 5px}
+.coach-step{font-size:13px;color:var(--muted);margin:5px 0}
+.coach-current{border:2px solid var(--green)}
+.coach-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.coach-controls button{min-height:44px}
+.coach-status{padding:12px;border-radius:12px;background:#263b2d;color:#eaffef;min-height:46px}
+.coach-note{font-size:13px;line-height:1.5;color:var(--muted)}
+
 @media(min-width:600px){.menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
@@ -99,6 +116,37 @@ button:active{transform:scale(.98)}
       <p id="sportMessage" class="muted"></p>
     </div>
   </section>
+
+
+    <div class="card coach-intro">
+      <h2>🎧 Spor Eğitmenin</h2>
+      <p>Ayını seç; eğitmen hareketi görseliyle gösterecek, nasıl yapacağını yazacak ve istersen sesli anlatacak.</p>
+      <div class="month-tabs" role="group" aria-label="Spor programı ayı">
+        <button type="button" class="active" data-coach-month="1">1. Ay</button>
+        <button type="button" data-coach-month="2">2. Ay</button>
+        <button type="button" data-coach-month="3">3. Ay +</button>
+      </div>
+      <p id="coachMonthInfo" class="muted">Başlangıç: temel ve rahat hareketler.</p>
+    </div>
+    <div class="card">
+      <h2 id="coachExerciseTitle">Harekete hazır mısın?</h2>
+      <div id="coachVisual" class="coach-visual"><span class="emoji-visual">🏃</span></div>
+      <h3 id="coachExerciseName">Programı başlat</h3>
+      <p id="coachInstruction">Başla düğmesine dokun. Eğitmen sana sırayla yol gösterecek.</p>
+      <p id="coachDuration" class="coach-step"></p>
+      <div class="coach-status" id="coachStatus" aria-live="polite">Hazır olduğunda başlayabilirsin.</div>
+      <div class="coach-controls">
+        <button type="button" id="coachStart">▶ Başla</button>
+        <button type="button" class="secondary" id="coachSpeak">🔊 Tekrar anlat</button>
+        <button type="button" class="secondary" id="coachNext">Sıradaki hareket →</button>
+        <button type="button" class="danger" id="coachStop">■ Durdur</button>
+      </div>
+      <p class="coach-note">Hareketleri rahat edebildiğin tempoda yap ve gerektiğinde dinlen. Ağrı, baş dönmesi veya kendini iyi hissetmeme durumunda dur. Hareketleri güvenli şekilde yapabildiğinden emin değilsen bir yetişkinden veya beden eğitimi öğretmeninden yardım iste.</p>
+    </div>
+    <div class="card">
+      <h2>📋 Bu ayın hareketleri</h2>
+      <div id="coachExerciseList"></div>
+    </div>
 
   <section class="screen" id="food">
     <button class="secondary back" data-go="home">← Ana sayfa</button>
@@ -202,6 +250,100 @@ const SLEEP_KEY="fittakip_sleep_records";
 let selectedDay=localDate();
 let dayData=null;
 let lastWaterAdded=0;
+
+
+const COACH_PROGRAMS = {
+ "1": {
+  info:"Başlangıç: temel, kısa ve rahat hareketler.",
+  items:[
+   {name:"Yerinde yavaş yürüme",visual:"🚶",pose:"walk",duration:"30 saniye",instruction:"Dik ama rahat dur. Olduğun yerde küçük adımlarla yürü. Nefesini tutma.",command:"Şimdi yerinde yavaşça yürü. Küçük ve rahat adımlar at."},
+   {name:"Omuzları çevirme",visual:"🙆",pose:"arms",duration:"8 yavaş tekrar",instruction:"Omuzlarını kulaklarına doğru hafifçe kaldır, geriye doğru daire çizerek indir. Zorlamadan yap.",command:"Omuzlarını yavaşça geriye doğru çevir. Hareketi rahat tut."},
+   {name:"Duvara itiş",visual:"🧍",pose:"push",duration:"5–8 rahat tekrar",instruction:"Duvara dön. Avuçlarını omuz hizasında duvara koy. Dirseklerini yavaşça büküp duvara yaklaş, sonra geri it.",command:"Duvara dön ve ellerini duvara koy. Yavaşça yaklaş, sonra nazikçe geri it."},
+   {name:"Sandalyeden kontrollü kalkış",visual:"🪑",pose:"chair",duration:"5–8 rahat tekrar",instruction:"Sağlam bir sandalyenin önünde dur. Gerekirse destek alarak yavaşça oturup kalk.",command:"Sağlam sandalyenin önünde kontrollü şekilde otur ve kalk. Gerekirse destek al."},
+   {name:"Hafif esneme",visual:"🧘",pose:"stretch",duration:"Rahat hissettiğin kadar",instruction:"Kollarını nazikçe yukarı uzat, sonra bırak. Zıplama ve esnemeyi zorlayarak derinleştirme.",command:"Kollarını nazikçe yukarı uzat. Rahat nefes al ve yavaşça bırak."}
+  ]
+ },
+ "2": {
+  info:"Gelişim: aynı temel hareketlerde kontrollü çeşitlilik.",
+  items:[
+   {name:"Tempoyu hafif artırarak yürüme",visual:"🚶",pose:"walk",duration:"40 saniye",instruction:"Olduğun yerde yürü. Kendini rahat hissediyorsan adımlarını biraz canlandır; konuşamayacak kadar zorlanma.",command:"Yerinde yürü. Rahat kalabildiğin ölçüde adımlarını biraz canlandır."},
+   {name:"Kol açıp kapama",visual:"🙆",pose:"arms",duration:"8 rahat tekrar",instruction:"Kollarını omuz hizasına doğru aç, sonra göğsünün önünde yavaşça yaklaştır. Omuzlarını sıkma.",command:"Kollarını iki yana aç ve yavaşça önde birleştir. Omuzlarını rahat bırak."},
+   {name:"Duvara kontrollü itiş",visual:"🧍",pose:"push",duration:"6–10 rahat tekrar",instruction:"Duvara itiş hareketini kontrollü yap. Belini çukurlaştırma ve hareketi ağrısız aralıkta tut.",command:"Duvara ellerini koy. Kontrollü yaklaş ve geri it. Acele etme."},
+   {name:"Yan adım",visual:"↔️",pose:"side",duration:"30 saniye",instruction:"Dizlerini kilitlemeden sağa ve sola küçük adımlar at. Dengen için gerekirse duvarın yanında dur.",command:"Sağa ve sola küçük yan adımlar at. Dengen için gerekirse destek al."},
+   {name:"Hafif esneme",visual:"🧘",pose:"stretch",duration:"Rahat hissettiğin kadar",instruction:"Kollarını ve omuzlarını nazikçe esnet. Yaylanma yapma, nefesini normal sürdür.",command:"Kollarını ve omuzlarını nazikçe esnet. Zorlamadan tamamla."}
+  ]
+ },
+ "3": {
+  info:"3. ay ve sonrası: çeşitlilik; rahat tempo ve dinlenme öncelikli.",
+  items:[
+   {name:"Ritmik yerinde yürüme",visual:"🚶",pose:"walk",duration:"45 saniye",instruction:"Küçük ve ritmik adımlarla yürü. İstersen kollarını doğal biçimde hareket ettir.",command:"Ritmik şekilde yerinde yürü. Nefesin rahat kalmalı."},
+   {name:"Kolları yukarı uzatma",visual:"🙆",pose:"arms",duration:"6–8 rahat tekrar",instruction:"Kollarını rahatça yukarı uzat, sonra yanlarından indir. Omuzlarında sıkışma hissedersen daha az yükselt.",command:"Kollarını rahatça yukarı uzat ve yavaşça indir."},
+   {name:"Duvara itiş",visual:"🧍",pose:"push",duration:"6–10 rahat tekrar",instruction:"Duvar itişini yavaşça yap. Gövdeni düz tutmaya çalış; zorlanırsan ara ver.",command:"Duvara itiş hareketini yavaş ve kontrollü yap. Gerektiğinde dinlen."},
+   {name:"Yan adım ve duruş",visual:"↔️",pose:"side",duration:"30–40 saniye",instruction:"Bir yana küçük adım at, ayaklarını birleştir ve diğer yana geç. Dengen bozulursa dur.",command:"Bir yana küçük adım at, ayaklarını birleştir ve diğer yana geç."},
+   {name:"Soğuma esnemesi",visual:"🧘",pose:"stretch",duration:"Rahat hissettiğin kadar",instruction:"Yavaşla, omuzlarını gevşet ve kollarını nazikçe esnet. Sonunda birkaç normal nefes al.",command:"Şimdi yavaşla. Omuzlarını gevşet ve nazikçe esne."}
+  ]
+ }
+};
+let coachMonth="1";
+let coachIndex=0;
+let coachHasStarted=false;
+
+function coachSpeak(text){
+ if(!("speechSynthesis" in window)){
+  $("coachStatus").textContent="Bu tarayıcı sesli okumayı desteklemiyor. Yazılı komutları kullanabilirsin.";
+  return;
+ }
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="tr-TR";
+ utterance.rate=0.92;
+ utterance.pitch=1;
+ window.speechSynthesis.speak(utterance);
+}
+function coachStop(){
+ if("speechSynthesis" in window) window.speechSynthesis.cancel();
+ coachHasStarted=false;
+ $("coachStatus").textContent="Eğitmen durduruldu. Hazır olduğunda tekrar başlayabilirsin.";
+}
+function coachVisual(pose,emoji){
+ const poses={
+  walk:`<circle cx="85" cy="25" r="13" fill="#244b35"/><path d="M85 40 L82 82 M82 53 L58 68 M83 53 L105 42 M82 82 L60 112 M82 82 L108 105" stroke="#244b35" stroke-width="9" stroke-linecap="round" fill="none"/>`,
+  arms:`<circle cx="85" cy="25" r="13" fill="#244b35"/><path d="M85 40 L85 82 M85 52 L48 28 M85 52 L122 28 M85 82 L64 116 M85 82 L106 116" stroke="#244b35" stroke-width="9" stroke-linecap="round" fill="none"/>`,
+  push:`<circle cx="85" cy="25" r="13" fill="#244b35"/><path d="M85 40 L85 82 M85 53 L48 52 L35 52 M85 53 L122 52 L135 52 M85 82 L65 116 M85 82 L105 116" stroke="#244b35" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M145 24 L145 112" stroke="#4b9363" stroke-width="7"/>`,
+  chair:`<circle cx="85" cy="25" r="13" fill="#244b35"/><path d="M85 40 L85 76 L65 92 L65 116 M85 76 L108 94 L108 116 M85 52 L57 68 M85 52 L111 68" stroke="#244b35" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M112 73 L132 73 L132 116" stroke="#4b9363" stroke-width="7" fill="none"/>`,
+  side:`<circle cx="85" cy="25" r="13" fill="#244b35"/><path d="M85 40 L85 82 M85 53 L55 68 M85 53 L115 68 M85 82 L48 111 M85 82 L125 111" stroke="#244b35" stroke-width="9" stroke-linecap="round" fill="none"/>`,
+  stretch:`<circle cx="85" cy="25" r="13" fill="#244b35"/><path d="M85 40 L85 82 M85 52 L52 18 M85 52 L118 18 M85 82 L65 116 M85 82 L105 116" stroke="#244b35" stroke-width="9" stroke-linecap="round" fill="none"/>`
+ };
+ return `<svg viewBox="0 0 170 135" role="img" aria-label="${emoji} hareket çizimi"><path d="M12 121 H158" stroke="#79ad88" stroke-width="3" stroke-linecap="round"/>${poses[pose]||poses.walk}</svg>`;
+}
+function renderCoach(){
+ const program=COACH_PROGRAMS[coachMonth],item=program.items[coachIndex];
+ $("coachMonthInfo").textContent=program.info;
+ document.querySelectorAll("[data-coach-month]").forEach(b=>b.classList.toggle("active",b.dataset.coachMonth===coachMonth));
+ $("coachExerciseTitle").textContent=`Hareket ${coachIndex+1} / ${program.items.length}`;
+ $("coachVisual").innerHTML=coachVisual(item.pose,item.visual);
+ $("coachExerciseName").textContent=item.visual+" "+item.name;
+ $("coachInstruction").textContent=item.instruction;
+ $("coachDuration").textContent="Önerilen süre: "+item.duration;
+ $("coachStatus").textContent=coachHasStarted?"Sıradaki hareket hazır. İstersen tekrar dinle.":"Başlamak için Başla düğmesine dokun.";
+ const list=$("coachExerciseList");list.textContent="";
+ program.items.forEach((exercise,index)=>{
+  const card=document.createElement("div");card.className="coach-card"+(index===coachIndex?" coach-current":"");
+  const visual=document.createElement("div");visual.className="coach-visual";visual.innerHTML=coachVisual(exercise.pose,exercise.visual);
+  const title=document.createElement("h3");title.textContent=(index+1)+". "+exercise.name;
+  const desc=document.createElement("p");desc.className="coach-step";desc.textContent=exercise.instruction;
+  card.append(visual,title,desc);list.append(card);
+ });
+}
+function coachAnnounceCurrent(){
+ const item=COACH_PROGRAMS[coachMonth].items[coachIndex];
+ const message=item.command+" Önerilen süre: "+item.duration+". Rahatsızlık hissedersen dur ve dinlen.";
+ $("coachStatus").textContent=message;
+ coachSpeak(message);
+}
+function changeCoachMonth(month){
+ coachStop();coachMonth=month;coachIndex=0;renderCoach();
+}
 
 function localDate(d=new Date()){
  const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
@@ -339,6 +481,19 @@ function navigate(id){
  if(id==="stats")drawStats();if(id==="alarms")renderReminders();if(id==="sleep")renderSleepHistory();
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+
+document.querySelectorAll("[data-coach-month]").forEach(b=>b.addEventListener("click",()=>changeCoachMonth(b.dataset.coachMonth)));
+$("coachStart").addEventListener("click",()=>{coachHasStarted=true;coachIndex=0;renderCoach();coachAnnounceCurrent();});
+$("coachSpeak").addEventListener("click",()=>{coachHasStarted=true;coachAnnounceCurrent();});
+$("coachNext").addEventListener("click",()=>{
+ const items=COACH_PROGRAMS[coachMonth].items;
+ if(!coachHasStarted){coachHasStarted=true;coachIndex=0;}
+ else if(coachIndex<items.length-1)coachIndex++;
+ else {coachStop();$("coachStatus").textContent="Bu ayın hareketleri tamamlandı. İstersen dinlenebilir veya programı daha sonra yeniden başlatabilirsin.";return;}
+ renderCoach();coachAnnounceCurrent();
+});
+$("coachStop").addEventListener("click",coachStop);
+
 $("selectedDate").addEventListener("change",()=>loadDay($("selectedDate").value||localDate()));
 $("saveSport").addEventListener("click",saveSportRecord);
 $("saveFood").addEventListener("click",saveDay);
@@ -364,10 +519,11 @@ $("saveSleep").addEventListener("click",()=>{
  localStorage.setItem(SLEEP_KEY,JSON.stringify(r));$("sleepMessage").textContent="Uyku kaydı kaydedildi.";renderSleepHistory();
 });
 $("todayText").textContent=new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-loadProfile();loadDay(selectedDay);renderReminders();loadSleep();checkReminders();setInterval(checkReminders,30000);
+loadProfile();loadDay(selectedDay);renderReminders();loadSleep();renderCoach();checkReminders();setInterval(checkReminders,30000);
 </script>
 </body>
 </html>
+
 
     
             
