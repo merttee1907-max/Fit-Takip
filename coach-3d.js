@@ -4,10 +4,11 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 
 (() => {
   const host = document.getElementById('coachVisual');
+
   if (!host) {
-  alert('3D eğitmen alanı bulunamadı!');
-  return;
-}
+    console.error('3D eğitmen alanı bulunamadı!');
+    return;
+  }
 
   host.innerHTML = `
     <canvas id="coachCanvas"></canvas>
@@ -21,7 +22,8 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   scene.background = new THREE.Color(0xdff6e6);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-  camera.position.set(0, 1.05, 4.0);
+  camera.position.set(0, 1.05, 5.8);
+  camera.lookAt(0, 0.9, 0);
 
   let renderer;
 
@@ -35,10 +37,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
     return;
   }
 
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio || 1, 1.5)
-  );
-
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x78927e, 2));
@@ -87,32 +86,30 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   }
 
   function updateAnimation() {
-  const names = Object.keys(actions);
+    const names = Object.keys(actions);
 
-  if (names.length === 0) return;
+    if (names.length === 0) return;
 
-  let selected = null;
+    let selected = null;
 
-  if (isSpeaking) {
-    selected = names.find(n => /talk|speak/i.test(n));
+    if (isSpeaking) {
+      selected = names.find(n => /talk|speak/i.test(n));
+    }
+
+    if (!selected && currentPose === 'walk') {
+      selected = names.find(n => /walk|run|exercise|move/i.test(n));
+    }
+
+    if (!selected) {
+      selected = names.find(n => /idle|stand/i.test(n));
+    }
+
+    if (!selected) {
+      selected = names[0];
+    }
+
+    playClip(selected);
   }
-
-  if (!selected && currentPose === 'walk') {
-    selected = names.find(n => /walk|run|exercise|move/i.test(n));
-  }
-
-  if (!selected) {
-    selected = names.find(n => /idle|stand/i.test(n));
-  }
-
-  if (!selected) {
-    selected = names[0];
-  }
-
-  playClip(selected);
-}
-    
-  
 
   window.fitTakip3DSetExercise = function(pose) {
     currentPose = pose === 'walk' ? 'walk' : 'idle';
@@ -127,9 +124,9 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   const loader = new GLTFLoader();
 
   loader.load(
-  './james-formal-optimized%281%29.glb',
+    './james-formal-optimized%281%29.glb',
+
     (gltf) => {
-      console.log('MODEL BAŞARIYLA YÜKLENDİ')
       const model = gltf.scene;
 
       const box = new THREE.Box3().setFromObject(model);
@@ -153,53 +150,34 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 
       scene.add(model);
 
-      camera.lookAt(0, 0.9, 0);
-
       mixer = new THREE.AnimationMixer(model);
 
       gltf.animations.forEach((clip) => {
         actions[clip.name] = mixer.clipAction(clip);
       });
-message.style.display = 'block';
-
-if (gltf.animations.length > 0) {
-  gltf.animations.forEach((clip) => {
-    actions[clip.name] = mixer.clipAction(clip);
-  });
-
-  message.textContent = 'Animasyonlar: ' +
-    gltf.animations.map(a => a.name).join(', ');
-
-  updateAnimation();
-} else {
- 
-      message.textContent = '3D eğitmen hazır';
-
-            gltf.animations.forEach((clip) => {
-        actions[clip.name] = mixer.clipAction(clip);
-      });
 
       if (gltf.animations.length > 0) {
-        message.style.display = 'block';
         message.textContent = 'Animasyonlar: ' +
           gltf.animations.map(a => a.name).join(', ');
-
-        const firstClip = gltf.animations[0];
-        actions[firstClip.name].play();
-
+        updateAnimation();
       } else {
-        message.style.display = 'block';
-        message.textContent = 'Bu modelde animasyon bulunamadı.';
+        message.textContent = '3D eğitmen hazır. Modelde animasyon bulunamadı.';
       }
+    },
 
-      updateAnimation();
-
-    undefined,
+    (progress) => {
+      if (progress.total > 0) {
+        const percent = Math.round(
+          progress.loaded / progress.total * 100
+        );
+        message.textContent = '3D eğitmen yükleniyor... %' + percent;
+      }
+    },
 
     (error) => {
-      console.error(error);
+      console.error('3D model yükleme hatası:', error);
       message.textContent =
-        '3D model yüklenemedi. Dosya adını ve konumunu kontrol et.';
+        'Model yüklenemedi. Bağlantıyı ve dosya adını kontrol et.';
     }
   );
 
@@ -233,5 +211,7 @@ if (gltf.animations.length > 0) {
 
   animate();
 })();
+
+
 
  
