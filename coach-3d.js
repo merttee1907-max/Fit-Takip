@@ -157,7 +157,10 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
       gltf.animations.forEach((clip) => {
         actions[clip.name] = mixer.clipAction(clip);
       });
-
+message.style.display = 'block';
+message.textContent = gltf.animations.length
+  ? 'Animasyonlar: ' + gltf.animations.map(a => a.name).join(', ')
+  : 'Bu modelde animasyon bulunamadı.';
       updateAnimation();
 
       message.textContent = '3D eğitmen hazır';
@@ -166,7 +169,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
         if (message.isConnected) {
           message.style.display = 'none';
         }
-      }, 1800);
+      }, 10000);
     },
 
     undefined,
