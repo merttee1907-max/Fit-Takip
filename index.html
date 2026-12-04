@@ -521,6 +521,7 @@ $("saveSleep").addEventListener("click",()=>{
 $("todayText").textContent=new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 loadProfile();loadDay(selectedDay);renderReminders();loadSleep();renderCoach();checkReminders();setInterval(checkReminders,30000);
 </script>
+  <script type="module" src="./coach-3d.js"></script>
 </body>
 </html>
 
