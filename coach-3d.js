@@ -84,14 +84,32 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   }
 
   function updateAnimation() {
-    if (isSpeaking && actions.Talk) {
-      playClip('Talk');
-    } else if (currentPose === 'walk') {
-      playClip('Walk');
-    } else {
-      playClip('Idle');
-    }
+  const names = Object.keys(actions);
+
+  if (names.length === 0) return;
+
+  let selected = null;
+
+  if (isSpeaking) {
+    selected = names.find(n => /talk|speak/i.test(n));
   }
+
+  if (!selected && currentPose === 'walk') {
+    selected = names.find(n => /walk|run|exercise|move/i.test(n));
+  }
+
+  if (!selected) {
+    selected = names.find(n => /idle|stand/i.test(n));
+  }
+
+  if (!selected) {
+    selected = names[0];
+  }
+
+  playClip(selected);
+}
+    
+  
 
   window.fitTakip3DSetExercise = function(pose) {
     currentPose = pose === 'walk' ? 'walk' : 'idle';
