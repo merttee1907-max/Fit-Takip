@@ -165,12 +165,24 @@ message.textContent = gltf.animations.length
 
       message.textContent = '3D eğitmen hazır';
 
-      setTimeout(() => {
-        if (message.isConnected) {
-          message.style.display = 'none';
-        }
-      }, 10000);
-    },
+            gltf.animations.forEach((clip) => {
+        actions[clip.name] = mixer.clipAction(clip);
+      });
+
+      if (gltf.animations.length > 0) {
+        message.style.display = 'block';
+        message.textContent = 'Animasyonlar: ' +
+          gltf.animations.map(a => a.name).join(', ');
+
+        const firstClip = gltf.animations[0];
+        actions[firstClip.name].play();
+
+      } else {
+        message.style.display = 'block';
+        message.textContent = 'Bu modelde animasyon bulunamadı.';
+      }
+
+      updateAnimation();
 
     undefined,
 
