@@ -344,6 +344,9 @@ function coachVisual(pose,emoji){
 }
 function renderCoach(){
  const program=COACH_PROGRAMS[coachMonth],item=program.items[coachIndex];
+  if (window.fitTakip3DSetExercise) {
+  window.fitTakip3DSetExercise(item.pose);
+}
  $("coachMonthInfo").textContent=program.info;
  document.querySelectorAll("[data-coach-month]").forEach(b=>b.classList.toggle("active",b.dataset.coachMonth===coachMonth));
  $("coachExerciseTitle").textContent=`Hareket ${coachIndex+1} / ${program.items.length}`;
