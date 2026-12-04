@@ -68,7 +68,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   const loader = new GLTFLoader();
 
   loader.load(
-    './james-formal-optimized.glb',
+    './james-formal-optimized(1).glb',
     (gltf) => {
       const model = gltf.scene;
       const box = new THREE.Box3().setFromObject(model);
