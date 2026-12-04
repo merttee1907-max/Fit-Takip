@@ -84,17 +84,40 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 
     activeAction = next;
   }
+function updateAnimation() {
+  const names = Object.keys(actions);
+  if (names.length === 0) return;
 
-  function updateAnimation() {
-    const names = Object.keys(actions);
+  let selected = null;
 
-    if (names.length === 0) return;
+  if (isSpeaking) {
+    selected = names.find(n => /talk|speak/i.test(n));
+  }
 
-    let selected = null;
+  if (!selected && currentPose === 'walk') {
+    selected = names.find(n => /^walk$/i.test(n));
+  }
 
-    if (isSpeaking) {
-      selected = names.find(n => /talk|speak/i.test(n));
-    }
+  if (!selected && currentPose === 'arms') {
+    selected = names.find(n => /wave|cheer/i.test(n));
+  }
+
+  if (!selected && currentPose === 'push') {
+    selected = names.find(n => /confident|argue/i.test(n));
+  }
+
+  if (!selected && currentPose === 'side') {
+    selected = names.find(n => /walk/i.test(n));
+  }
+
+  if (!selected) {
+    selected = names.find(n => /^idle$/i.test(n));
+  }
+
+  if (!selected) selected = names[0];
+
+  playClip(selected);
+}
 
     if (!selected && currentPose === 'walk') {
       selected = names.find(n => /walk|run|exercise|move/i.test(n));
