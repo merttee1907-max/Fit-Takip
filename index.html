@@ -321,7 +321,9 @@ function renderCoach(){
  $("coachMonthInfo").textContent=program.info;
  document.querySelectorAll("[data-coach-month]").forEach(b=>b.classList.toggle("active",b.dataset.coachMonth===coachMonth));
  $("coachExerciseTitle").textContent=`Hareket ${coachIndex+1} / ${program.items.length}`;
- $("coachVisual").innerHTML=coachVisual(item.pose,item.visual);
+ if(!$("coachVisual").querySelector("#coachCanvas")){
+  $("coachVisual").innerHTML=coachVisual(item.pose,item.visual);
+}
  $("coachExerciseName").textContent=item.visual+" "+item.name;
  $("coachInstruction").textContent=item.instruction;
  $("coachDuration").textContent="Önerilen süre: "+item.duration;
