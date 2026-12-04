@@ -128,7 +128,8 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 
   loader.load(
   './james-formal-optimized%281%29.glb',
-
+    (gltf) => {
+      console.log('MODEL BAŞARIYLA YÜKLENDİ');
     (gltf) => {
       const model = gltf.scene;
 
