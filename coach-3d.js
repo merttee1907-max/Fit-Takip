@@ -18,7 +18,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   scene.background = new THREE.Color(0xdff6e6);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-  camera.position.set(1, 1.05, 7.0);
+  camera.position.set(7, 1.05, 7.0);
 
   let renderer;
 
