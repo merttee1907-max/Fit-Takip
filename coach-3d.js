@@ -18,7 +18,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   scene.background = new THREE.Color(0xdff6e6);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-  camera.position.set(0, 0.88, 3.15);
+  camera.position.set(0, 1.05, 4.0);
 
   let renderer;
 
@@ -132,7 +132,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 
       scene.add(model);
 
-      camera.lookAt(0, 0.82, 0);
+      camera.lookAt(0, 0.9, 0);
 
       mixer = new THREE.AnimationMixer(model);
 
