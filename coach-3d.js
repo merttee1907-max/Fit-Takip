@@ -106,7 +106,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
   const loader = new GLTFLoader();
 
   loader.load(
-    './james-formal-optimized(1).glb',
+  './james-formal-optimized%281%29.glb',
 
     (gltf) => {
       const model = gltf.scene;
