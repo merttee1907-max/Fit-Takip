@@ -4,7 +4,10 @@ import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GL
 
 (() => {
   const host = document.getElementById('coachVisual');
-  if (!host) return;
+  if (!host) {
+  alert('3D eğitmen alanı bulunamadı!');
+  return;
+}
 
   host.innerHTML = `
     <canvas id="coachCanvas"></canvas>
