@@ -144,70 +144,63 @@ button:active{transform:scale(.98)}
   </section>
 
 
-    <div class="card coach-intro">
-      <h2>🎧 Spor Eğitmenin</h2>
-      <p>Ayını seç; eğitmen hareketi görseliyle gösterecek, nasıl yapacağını yazacak ve istersen sesli anlatacak.</p>
-      <div class="month-tabs" role="group" aria-label="Spor programı ayı">
-        <button type="button" class="active" data-coach-month="1">1. Ay</button>
-        <button type="button" data-coach-month="2">2. Ay</button>
-        <button type="button" data-coach-month="3">3. Ay +</button>
-      </div>
-      <p id="coachMonthInfo" class="muted">Başlangıç: temel ve rahat hareketler.</p>
-    </div>
-    <div class="card">
-      <h2 id="coachExerciseTitle">Harekete hazır mısın?</h2>
-      <div id="coachVisual" class="coach-visual"><span class="emoji-visual">🏃</span></div>
-      <h3 id="coachExerciseName">Programı başlat</h3>
-      <p id="coachInstruction">Başla düğmesine dokun. Eğitmen sana sırayla yol gösterecek.</p>
-      <p id="coachDuration" class="coach-step"></p>
-      <div class="coach-status" id="coachStatus" aria-live="polite">Hazır olduğunda başlayabilirsin.</div>
-      
-        <div class="coach-card">
-  <h3>🎬 Hareket Videoları</h3>
-  <p class="coach-step">İzlemek istediğin hareketi seç.</p>
+<section class="screen" id="coach">
+  <div class="card coach-intro">
+    <h2>🎧 Spor Eğitmenin</h2>
+    <p>Ayını seç, hareketleri sırayla öğren.</p>
 
-  <div class="coach-controls">
-    <button type="button" id="playChestFly">
-      Göğüs hareketi
-    </button>
-    <button type="button" id="playPullUp">
-      Barfiks hareketi
-    </button>
+    <div class="coach-months">
+      <button data-coach-month="1" class="active">1. Ay</button>
+      <button data-coach-month="2">2. Ay</button>
+      <button data-coach-month="3">3. Ay +</button>
+    </div>
+
+    <p id="coachMonthInfo"></p>
   </div>
 
-  <video
-    id="coachVideo"
-    controls
-    playsinline
-    preload="metadata"
-    style="width:100%;max-height:360px;border-radius:12px;background:#000;margin-top:12px"
-  >
-    Tarayıcın video oynatmayı desteklemiyor.
-  </video>
+  <div class="card">
+    <div id="coachVisual"></div>
+    <h3 id="coachExerciseTitle">Spor Eğitmenin</h3>
+    <p id="coachExerciseName"></p>
+    <p id="coachInstruction"></p>
+    <p id="coachDuration"></p>
+    <p id="coachStatus"></p>
 
-  <p id="coachVideoStatus" class="coach-step">
-    İzlemek için yukarıdaki hareketlerden birini seç.
-  </p>
-          <div class="coach-controls">
-  <button type="button" id="coachStart">▶ Başla</button>
-  <button type="button" class="secondary" id="coachSpeak">🔊 Tekrar anlat</button>
-  <button type="button" class="secondary" id="coachNext">Sıradaki hareket →</button>
-  <button type="button" class="danger" id="coachStop">■ Durdur</button>
-</div>
-        <p class="coach-note">
-        <button type="button" id="coachStart">▶ Başla</button>
-        <button type="button" class="secondary" id="coachSpeak">🔊 Tekrar anlat</button>
-        <button type="button" class="secondary" id="coachNext">Sıradaki hareket →</button>
-        <button type="button" class="danger" id="coachStop">■ Durdur</button>
-      </div>
-      <p class="coach-note">Hareketleri rahat edebildiğin tempoda yap ve gerektiğinde dinlen. Ağrı, baş dönmesi veya kendini iyi hissetmeme durumunda dur. Hareketleri güvenli şekilde yapabildiğinden emin değilsen bir yetişkinden veya beden eğitimi öğretmeninden yardım iste.</p>
+    <div class="coach-controls">
+      <button id="coachStart">▶ Başla</button>
+      <button id="coachSpeak">🔊 Tekrar anlat</button>
+      <button id="coachNext">Sıradaki hareket →</button>
+      <button id="coachStop">■ Durdur</button>
     </div>
-    <div class="card">
-      <h2>📋 Bu ayın hareketleri</h2>
-      <div id="coachExerciseList"></div>
-    </div>
+  </div>
 
-  <section class="screen" id="food">
+  <div class="card">
+    <h3>Hareket Listesi</h3>
+    <div id="coachExerciseList"></div>
+  </div>
+
+  <button data-go="home">← Ana Sayfa</button>
+</section>
+
+<section class="screen" id="videos">
+  <div class="card">
+    <h2>🎬 Hareket Videoları</h2>
+    <p>İzlemek istediğin hareketi seç.</p>
+
+    <button id="playChestFly">Göğüs hareketi videosu</button>
+    <button id="playPullUp">Barfiks videosu</button>
+
+    <video id="coachVideo" controls playsinline
+      style="width:100%;max-height:420px;border-radius:14px;">
+    </video>
+
+    <p id="coachVideoStatus">Henüz video seçilmedi.</p>
+  </div>
+
+  <button data-go="home">← Ana Sayfa</button>
+</section>
+
+ 
     <button class="secondary back" data-go="home">← Ana sayfa</button>
     <div class="card">
       <h2>🍎 Beslenme Günlüğü</h2>
