@@ -161,7 +161,7 @@ button:active{transform:scale(.98)}
       <p id="coachInstruction">Başla düğmesine dokun. Eğitmen sana sırayla yol gösterecek.</p>
       <p id="coachDuration" class="coach-step"></p>
       <div class="coach-status" id="coachStatus" aria-live="polite">Hazır olduğunda başlayabilirsin.</div>
-      <div class="coach-controls">
+      
         <div class="coach-card">
   <h3>🎬 Hareket Videoları</h3>
   <p class="coach-step">İzlemek istediğin hareketi seç.</p>
@@ -188,6 +188,11 @@ button:active{transform:scale(.98)}
   <p id="coachVideoStatus" class="coach-step">
     İzlemek için yukarıdaki hareketlerden birini seç.
   </p>
+          <div class="coach-controls">
+  <button type="button" id="coachStart">▶ Başla</button>
+  <button type="button" class="secondary" id="coachSpeak">🔊 Tekrar anlat</button>
+  <button type="button" class="secondary" id="coachNext">Sıradaki hareket →</button>
+  <button type="button" class="danger" id="coachStop">■ Durdur</button>
 </div>
         <p class="coach-note">
         <button type="button" id="coachStart">▶ Başla</button>
