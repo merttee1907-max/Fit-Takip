@@ -134,32 +134,9 @@ function updateAnimation() {
     playClip(selected);
   }
 
-  window.fitTakip3DSetExercise = function(pose) {
+window.fitTakip3DSetExercise = function(pose) {
   currentPose = pose;
-
-  const names = Object.keys(actions);
-  let selected = null;
-
-  if (pose === 'walk') {
-    selected = names.find(n => /^walk$/i.test(n));
-  } 
-  else if (pose === 'arms' || pose === 'stretch') {
-    selected = names.find(n => /wave|cheer/i.test(n));
-  }
-  else if (pose === 'push' || pose === 'chair') {
-    selected = names.find(n => /confident|argue/i.test(n));
-  }
-  else if (pose === 'side') {
-    selected = names.find(n => /walk/i.test(n));
-  }
-
-  if (!selected) {
-    selected = names.find(n => /^idle$/i.test(n));
-  }
-
-  if (selected) {
-    playClip(selected);
-  }
+  updateAnimation();
 };
 
   window.fitTakip3DSpeak = function(speaking) {
