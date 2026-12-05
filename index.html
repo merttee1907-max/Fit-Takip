@@ -162,6 +162,34 @@ button:active{transform:scale(.98)}
       <p id="coachDuration" class="coach-step"></p>
       <div class="coach-status" id="coachStatus" aria-live="polite">Hazır olduğunda başlayabilirsin.</div>
       <div class="coach-controls">
+        <div class="coach-card">
+  <h3>🎬 Hareket Videoları</h3>
+  <p class="coach-step">İzlemek istediğin hareketi seç.</p>
+
+  <div class="coach-controls">
+    <button type="button" id="playChestFly">
+      Göğüs hareketi
+    </button>
+    <button type="button" id="playPullUp">
+      Barfiks hareketi
+    </button>
+  </div>
+
+  <video
+    id="coachVideo"
+    controls
+    playsinline
+    preload="metadata"
+    style="width:100%;max-height:360px;border-radius:12px;background:#000;margin-top:12px"
+  >
+    Tarayıcın video oynatmayı desteklemiyor.
+  </video>
+
+  <p id="coachVideoStatus" class="coach-step">
+    İzlemek için yukarıdaki hareketlerden birini seç.
+  </p>
+</div>
+        <p class="coach-note">
         <button type="button" id="coachStart">▶ Başla</button>
         <button type="button" class="secondary" id="coachSpeak">🔊 Tekrar anlat</button>
         <button type="button" class="secondary" id="coachNext">Sıradaki hareket →</button>
