@@ -557,7 +557,24 @@ $("coachNext").addEventListener("click",()=>{
  renderCoach();coachAnnounceCurrent();
 });
 $("coachStop").addEventListener("click",coachStop);
+function playCoachVideo(file, title) {
+  const video = $("coachVideo");
+  video.src = "./" + file;
+  video.load();
+  video.play().catch(() => {
+    $("coachVideoStatus").textContent =
+      title + " videosu hazır. Oynatmak için oynat düğmesine bas.";
+  });
+  $("coachVideoStatus").textContent = title + " videosu seçildi.";
+}
 
+$("playChestFly").addEventListener("click", () => {
+  playCoachVideo("dumbbell-chest-fly.mp4", "Göğüs hareketi");
+});
+
+$("playPullUp").addEventListener("click", () => {
+  playCoachVideo("pull-up.mp4", "Barfiks hareketi");
+});
 $("selectedDate").addEventListener("change",()=>loadDay($("selectedDate").value||localDate()));
 $("saveSport").addEventListener("click",saveSportRecord);
 $("saveFood").addEventListener("click",saveDay);
